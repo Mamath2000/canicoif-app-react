@@ -5,6 +5,7 @@ const Appointment = require('../models/Appointment'); // ou le nom de ton modèl
 const Animal = require('../models/Animal'); // à ajouter en haut
 const { pick, changedFields, CLIENT_FIELDS } = require('../utils/pick');
 const { audit } = require('../utils/audit');
+const { createOnce } = require('../utils/createOnce');
 const { searchRegex, phoneSearchText, compactPhone } = require('../utils/text');
 
 // Champs écrits par l'API, numéros de téléphone sans séparateurs
@@ -80,9 +81,8 @@ router.get("/", async (req, res) => {
 // Créer un client
 router.post("/", async (req, res) => {
   try {
-    const client = new Client(clientFields(req.body));
-    await client.save();
-    await audit(req, 'client.create', { targetId: client._id, target: clientName(client) });
+    const { document: client, created } = await createOnce(Client, req.body._id, clientFields(req.body));
+    if (created) await audit(req, 'client.create', { targetId: client._id, target: clientName(client) });
     res.status(201).json(client);
   } catch (err) {
     res.status(400).json({ error: err.message });  

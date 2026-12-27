@@ -5,6 +5,7 @@ const Appointment = require("../models/Appointment");
 const Client = require("../models/Client"); // Ajout
 const { pick, changedFields, ANIMAL_FIELDS } = require("../utils/pick");
 const { audit } = require("../utils/audit");
+const { createOnce } = require("../utils/createOnce");
 const { searchRegex } = require("../utils/text");
 const ANIMAUX_LIMIT = parseInt(process.env.ANIMAUX_LIMIT, 10) || 15;
 
@@ -73,9 +74,8 @@ router.post("/", async (req, res) => {
     if (!client) {
       return res.status(400).json({ error: "Client inexistant" });
     }
-    const animal = new Animal(pick(req.body, ANIMAL_FIELDS));
-    await animal.save();
-    await audit(req, "animal.create", { targetId: animal._id, target: animal.nom });
+    const { document: animal, created } = await createOnce(Animal, req.body._id, pick(req.body, ANIMAL_FIELDS));
+    if (created) await audit(req, "animal.create", { targetId: animal._id, target: animal.nom });
     const animalPop = await Animal.findById(animal._id).populate("clientId", "nom prenom");
     res.status(201).json({ ...animalPop.toObject(), client: animalPop.clientId });
   } catch (err) {

@@ -4,7 +4,16 @@ const Appointment = require('../models/Appointment');
 const Animal = require('../models/Animal'); // Assure-toi que c'est bien importé
 const { pick, changedFields, APPOINTMENT_FIELDS } = require('../utils/pick');
 const { audit } = require('../utils/audit');
-const { parisDayStart } = require('../utils/time');
+const { parisDayStart, parisParts } = require('../utils/time');
+const { createOnce } = require('../utils/createOnce');
+
+// Error text for dates that the agenda could not show, or null
+function datesError({ start, end }) {
+  if (!(start instanceof Date) || !(end instanceof Date) || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 'Dates invalides';
+  if (end <= start) return 'La fin doit être après le début';
+  const [a, b] = [parisParts(start), parisParts(end)];
+  return a.year === b.year && a.month === b.month && a.day === b.day ? null : 'Le rendez-vous doit tenir dans une seule journée';
+}
 
 
 router.get('/', async (req, res) => {
@@ -23,9 +32,12 @@ router.get('/', async (req, res) => {
 
     // On récupère tous les animaux concernés en une seule requête
     const animalIds = appointments.map(a => a.animalId).filter(Boolean);
-    const animaux = await Animal.find({ _id: { $in: animalIds } }).select('comportement nom').lean();
+    const animaux = await Animal.find({ _id: { $in: animalIds } })
+      .select('nom espece race taille couleur comportement dateNaissance decede clientId')
+      .populate('clientId', 'nom prenom tel mobile')
+      .lean();
     const animauxById = {};
-    animaux.forEach(a => { animauxById[a._id.toString()] = a; });
+    animaux.forEach(({ clientId: client, ...a }) => { animauxById[a._id.toString()] = { ...a, clientId: client?._id, client }; });
 
     // On ajoute le comportement dynamiquement à chaque rendez-vous
     const result = appointments.map(a => {
@@ -46,22 +58,15 @@ router.get('/', async (req, res) => {
 // POST
 router.post('/', async (req, res) => {
   try {
-    const { animalId, title, start, end, highlight, comment, tarif } = req.body;
-    const appointment = new Appointment({
-      animalId,
-      title,
-      start,
-      end,
-      highlight: highlight || false,
-      comment: comment || "",
-      tarif: tarif || null,
-    });
-    await appointment.save();
-    await audit(req, 'appointment.create', { targetId: appointment._id, target: appointment.title });
+    const fields = pick(req.body, APPOINTMENT_FIELDS);
+    const { document: appointment, created } = await createOnce(Appointment, req.body._id, {
+      ...fields, highlight: fields.highlight || false, comment: fields.comment || "", tarif: fields.tarif || null,
+    }, datesError);
+    if (created) await audit(req, 'appointment.create', { targetId: appointment._id, target: appointment.title });
 
     // Met à jour la date de modification de l'animal
-    if (animalId) {
-      await Animal.findByIdAndUpdate(animalId, { $set: { updatedAt: new Date() } });
+    if (appointment.animalId) {
+      await Animal.findByIdAndUpdate(appointment.animalId, { $set: { updatedAt: new Date() } });
     }
     
     res.status(201).json(appointment);
@@ -100,6 +105,11 @@ router.put('/:id', async (req, res) => {
       }
     });
     const fields = changedFields(appointment);
+    // Only when the dates change: an old record must stay editable
+    if (fields.includes('start') || fields.includes('end')) {
+      const invalid = datesError(appointment);
+      if (invalid) return res.status(400).json({ error: invalid });
+    }
     await appointment.save();
     if (fields.length) await audit(req, 'appointment.update', { targetId: appointment._id, target: appointment.title, fields });
 
