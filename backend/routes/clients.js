@@ -3,7 +3,8 @@ const router = express.Router();
 const Client = require('../models/Client');
 const Appointment = require('../models/Appointment'); // ou le nom de ton modèle
 const Animal = require('../models/Animal'); // à ajouter en haut
-const { pick, CLIENT_FIELDS } = require('../utils/pick');
+const { pick, changedFields, CLIENT_FIELDS } = require('../utils/pick');
+const { audit } = require('../utils/audit');
 const { searchRegex, phoneSearchText, compactPhone } = require('../utils/text');
 
 // Champs écrits par l'API, numéros de téléphone sans séparateurs
@@ -12,6 +13,8 @@ function clientFields(body) {
   for (const key of ['tel', 'mobile']) if (key in fields) fields[key] = compactPhone(fields[key]);
   return fields;
 }
+
+const clientName = (client) => [client.prenom, client.nom].filter(Boolean).join(' ');
 
 const CLIENTS_LIMIT = parseInt(process.env.CLIENTS_LIMIT, 10) || 15;
 
@@ -79,6 +82,7 @@ router.post("/", async (req, res) => {
   try {
     const client = new Client(clientFields(req.body));
     await client.save();
+    await audit(req, 'client.create', { targetId: client._id, target: clientName(client) });
     res.status(201).json(client);
   } catch (err) {
     res.status(400).json({ error: err.message });  
@@ -123,8 +127,12 @@ router.get("/:id", async (req, res) => {
 // Modifier un client
 router.put("/:id", async (req, res) => {
   try {
-    const client = await Client.findByIdAndUpdate(req.params.id, clientFields(req.body), { returnDocument: 'after' });
+    const client = await Client.findById(req.params.id);
     if (!client) return res.status(404).json({ error: "Client non trouvé" });
+    client.set(clientFields(req.body));
+    const fields = changedFields(client);
+    await client.save({ validateModifiedOnly: true }); // d'anciennes fiches peuvent être incomplètes
+    if (fields.length) await audit(req, 'client.update', { targetId: client._id, target: clientName(client), fields });
     res.json(client);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -135,6 +143,7 @@ router.put("/:id", async (req, res) => {
 router.delete("/:id", async (req, res) => {
   const client = await Client.findByIdAndDelete(req.params.id);
   if (!client) return res.status(404).json({ error: "Client non trouvé" });
+  await audit(req, 'client.delete', { targetId: client._id, target: clientName(client) });
   res.json({ message: "Client supprimé" });
 });
 

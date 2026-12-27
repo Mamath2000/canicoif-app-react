@@ -1,21 +1,40 @@
 const express = require('express');
 const crypto = require('crypto');
 const User = require('../models/User');
-const { isAdmin } = require('./login');
+const Passkey = require('../models/Passkey');
+const { isAdmin } = require('../middleware/auth');
+const { audit } = require('../utils/audit');
 const { escapeRegex } = require('../utils/text');
 const { passwordError, hashPassword } = require('../utils/password');
+const { revokeAccess } = require('../utils/sessions');
 const router = express.Router();
 
 const TEMP_CODE_TTL_MS = 24 * 60 * 60 * 1000;
-const PRIVATE_FIELDS = '-passwordHash -tempPasswordHash -tempPasswordExpiresAt -tempPasswordAttempts -tokenVersion';
+
+router.use(isAdmin);
+
+// Loads the account of the route
+router.param('id', async (req, res, next, id) => {
+  req.target = await User.findById(id);
+  if (!req.target) return res.status(404).json({ error: 'Utilisateur non trouvé' });
+  next();
+});
 
 // Liste des utilisateurs
-router.get('/', isAdmin, async (req, res) => {
-  res.json(await User.find({}, PRIVATE_FIELDS));
+router.get('/', async (req, res) => {
+  const [users, passkeys] = await Promise.all([
+    User.find().sort({ username: 1 }).lean(),
+    Passkey.aggregate([{ $group: { _id: '$userId', count: { $sum: 1 } } }]),
+  ]);
+  const passkeyCount = new Map(passkeys.map((p) => [String(p._id), p.count]));
+  res.json(users.map((u) => ({
+    _id: u._id, username: u.username, role: u.role, resetFlag: Boolean(u.resetFlag),
+    twoFactor: Boolean(u.totp?.enabledAt), passkeys: passkeyCount.get(String(u._id)) || 0,
+  })));
 });
 
 // Créer un utilisateur
-router.post('/', isAdmin, async (req, res) => {
+router.post('/', async (req, res) => {
   const { password, role } = req.body || {};
   const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
   if (!username || !password || !role) return res.status(400).json({ error: 'Champs manquants' });
@@ -29,13 +48,13 @@ router.post('/', isAdmin, async (req, res) => {
   if (invalid) return res.status(400).json({ error: invalid });
 
   const user = await User.create({ username, passwordHash: await hashPassword(password), role });
+  await audit(req, 'user.create', { targetId: user._id, target: username });
   res.status(201).json({ id: user._id, username: user.username, role: user.role });
 });
 
-// Demande de réinitialisation : code temporaire affiché une seule fois, sessions en cours refusées
-router.post('/:id/flag-reset', isAdmin, async (req, res) => {
-  const user = await User.findById(req.params.id);
-  if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé' });
+// Demande de réinitialisation : code temporaire affiché une seule fois, sessions en cours fermées
+router.post('/:id/flag-reset', async (req, res) => {
+  const user = req.target;
   if (user.username === 'admin') {
     return res.status(400).json({ error: 'Le mot de passe du compte admin se régénère côté serveur' });
   }
@@ -47,35 +66,30 @@ router.post('/:id/flag-reset', isAdmin, async (req, res) => {
       tempPasswordExpiresAt: new Date(Date.now() + TEMP_CODE_TTL_MS),
       tempPasswordAttempts: 0,
     },
-    $inc: { tokenVersion: 1 },
   });
+  await revokeAccess(user._id);
+  await audit(req, 'user.reset-password', { targetId: user._id, target: user.username });
   res.json({ tempPassword }); // Affiché à l'admin uniquement
 });
 
-// Choix du nouveau mot de passe, après connexion avec le code temporaire
-router.post('/:id/reset-password', async (req, res) => {
-  if (!req.user.reset || req.user.id !== req.params.id) return res.status(401).json({ error: 'Non autorisé' });
-  const { newPassword } = req.body || {};
-  const invalid = passwordError(newPassword);
-  if (invalid) return res.status(400).json({ error: invalid });
-
-  const updated = await User.findOneAndUpdate({ _id: req.user.id, resetFlag: true }, {
-    $set: { passwordHash: await hashPassword(newPassword), resetFlag: false, tempPasswordHash: null },
-    $inc: { tokenVersion: 1 },
-  });
-  if (!updated) return res.status(400).json({ error: 'Non autorisé' });
-  res.json({ message: 'Mot de passe réinitialisé' });
+// Lost phone: the account signs in again with its password only, and can enable 2FA again
+router.post('/:id/reset-2fa', async (req, res) => {
+  const user = req.target;
+  await User.updateOne({ _id: user._id }, { $unset: { totp: 1, recoveryCodes: 1 } });
+  await revokeAccess(user._id, { passkeys: true });
+  await audit(req, 'user.reset-2fa', { targetId: user._id, target: user.username });
+  res.json({ success: true });
 });
 
 // Supprimer un utilisateur
-router.delete('/:id', isAdmin, async (req, res) => {
-  const user = await User.findById(req.params.id);
-  if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé' });
+router.delete('/:id', async (req, res) => {
+  const user = req.target;
   if (user.username === 'admin') {
-    // 400 et non 403 : le front traite tout 403 comme une session invalide (déconnexion)
     return res.status(400).json({ error: 'Impossible de supprimer l\'utilisateur admin' });
   }
   await user.deleteOne();
+  await revokeAccess(user._id, { passkeys: true });
+  await audit(req, 'user.delete', { targetId: user._id, target: user.username });
   res.json({ message: 'Utilisateur supprimé avec succès' });
 });
 

@@ -24,21 +24,25 @@ app.use(helmet({
 app.use(compression());
 app.use(express.json());
 
-// Auth JWT : toutes les routes API sauf /api/login
-const loginRouter = require('./routes/login');
-const { authenticateJWT, authenticateResetJWT } = loginRouter;
+const { csrfGuard, requireUser } = require('./middleware/auth');
 
-app.use('/api/login', loginRouter);
-app.use('/api/banner', authenticateJWT, require('./routes/dev-banner'));
-app.use('/api/clients', authenticateJWT, require('./routes/clients'));
-app.use('/api/appointments', authenticateJWT, require('./routes/appointments'));
-app.use('/api/animaux', authenticateJWT, require('./routes/animaux'));
-// Statistiques (tous users connectés)
-app.use('/api/stats', authenticateJWT, require('./routes/stats'));
-// Gestion des utilisateurs (admin seulement, sauf reset-password qui accepte le token de réinitialisation)
-app.use('/api/users', authenticateResetJWT, require('./routes/users'));
-// Paramètres globaux (lecture : tous ; modification : admin)
-app.use('/api/settings', authenticateJWT, require('./routes/settings'));
+// Données et sessions : jamais gardées en cache par le navigateur ou un proxy
+app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); }, csrfGuard);
+
+// Seules routes accessibles sans session complète : les étapes de connexion et l'enrôlement 2FA
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/account', require('./routes/account'));
+
+app.use('/api', requireUser);
+app.use('/api/banner', require('./routes/dev-banner'));
+app.use('/api/clients', require('./routes/clients'));
+app.use('/api/appointments', require('./routes/appointments'));
+app.use('/api/animaux', require('./routes/animaux'));
+app.use('/api/stats', require('./routes/stats'));
+app.use('/api/settings', require('./routes/settings'));
+// Admin seulement
+app.use('/api/users', require('./routes/users'));
+app.use('/api/audit', require('./routes/audit'));
 
 // 📁 Fichiers statiques du frontend (build Vite)
 const frontendPath = path.join(__dirname, '../frontend/dist');

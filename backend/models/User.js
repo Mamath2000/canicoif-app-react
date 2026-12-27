@@ -9,8 +9,13 @@ const userSchema = new mongoose.Schema({
   // Temporary code: end of validity and number of failed attempts
   tempPasswordExpiresAt: { type: Date },
   tempPasswordAttempts: { type: Number },
-  // Incremented to refuse the tokens already issued to this account
-  tokenVersion: { type: Number },
+  // Two-factor authentication: encrypted secrets (utils/secrets.js), last time step used
+  totp: {
+    type: new mongoose.Schema({ secret: String, pendingSecret: String, enabledAt: Date, lastStep: Number }, { _id: false }),
+    default: undefined,
+  },
+  // Keyed digests of the unused recovery codes
+  recoveryCodes: { type: [String], default: undefined },
 });
 
 module.exports = mongoose.model('User', userSchema);

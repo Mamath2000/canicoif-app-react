@@ -12,13 +12,15 @@
     "nodemon": "^3.1.10"
   },
   "dependencies": {
+    "@simplewebauthn/server": "^14.2.1",
     "bcrypt": "^6.0.0",
     "compression": "^1.8.2",
     "dotenv": "^16.6.0",
     "express": "^5.1.0",
     "helmet": "^8.3.0",
-    "jsonwebtoken": "^9.0.2",
-    "mongoose": "^9.13.6"
+    "mongoose": "^9.13.6",
+    "otpauth": "^9.6.0",
+    "qrcode": "^1.5.4"
   },
   "author": "Mathieu",
   "license": "ISC"

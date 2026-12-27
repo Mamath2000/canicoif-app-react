@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const Appointment = require('../models/Appointment');
 const Animal = require('../models/Animal'); // Assure-toi que c'est bien importé
-const { pick, APPOINTMENT_FIELDS } = require('../utils/pick');
+const { pick, changedFields, APPOINTMENT_FIELDS } = require('../utils/pick');
+const { audit } = require('../utils/audit');
 const { parisDayStart } = require('../utils/time');
 
 
@@ -56,6 +57,7 @@ router.post('/', async (req, res) => {
       tarif: tarif || null,
     });
     await appointment.save();
+    await audit(req, 'appointment.create', { targetId: appointment._id, target: appointment.title });
 
     // Met à jour la date de modification de l'animal
     if (animalId) {
@@ -78,6 +80,7 @@ router.delete('/:id', async (req, res) => {
     if (!deleted) {
       return res.status(404).json({ error: "Rendez-vous non trouvé" });
     }
+    await audit(req, 'appointment.delete', { targetId: deleted._id, target: deleted.title });
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: "Erreur serveur" });
@@ -96,7 +99,9 @@ router.put('/:id', async (req, res) => {
         appointment[key] = updates[key];
       }
     });
+    const fields = changedFields(appointment);
     await appointment.save();
+    if (fields.length) await audit(req, 'appointment.update', { targetId: appointment._id, target: appointment.title, fields });
 
     // Met à jour la date de modification de l'animal lié au rendez-vous
     if (appointment.animalId) {

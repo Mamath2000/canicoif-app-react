@@ -3,7 +3,8 @@ const router = express.Router();
 const Animal = require("../models/Animal");
 const Appointment = require("../models/Appointment");
 const Client = require("../models/Client"); // Ajout
-const { pick, ANIMAL_FIELDS } = require("../utils/pick");
+const { pick, changedFields, ANIMAL_FIELDS } = require("../utils/pick");
+const { audit } = require("../utils/audit");
 const { searchRegex } = require("../utils/text");
 const ANIMAUX_LIMIT = parseInt(process.env.ANIMAUX_LIMIT, 10) || 15;
 
@@ -74,6 +75,7 @@ router.post("/", async (req, res) => {
     }
     const animal = new Animal(pick(req.body, ANIMAL_FIELDS));
     await animal.save();
+    await audit(req, "animal.create", { targetId: animal._id, target: animal.nom });
     const animalPop = await Animal.findById(animal._id).populate("clientId", "nom prenom");
     res.status(201).json({ ...animalPop.toObject(), client: animalPop.clientId });
   } catch (err) {
@@ -91,8 +93,14 @@ router.put("/:animalId", async (req, res) => {
         return res.status(400).json({ error: "Client inexistant" });
       }
     }
-    const animal = await Animal.findByIdAndUpdate(req.params.animalId, pick(req.body, ANIMAL_FIELDS), { returnDocument: 'after' }).populate("clientId", "nom prenom");
+    const animal = await Animal.findById(req.params.animalId);
     if (!animal) return res.status(404).json({ error: "Animal non trouvé" });
+    animal.set(pick(req.body, ANIMAL_FIELDS));
+    const fields = changedFields(animal);
+    animal.set("updatedAt", new Date()); // un animal ouvert et enregistré remonte dans les récents
+    await animal.save({ validateModifiedOnly: true }); // d'anciennes fiches peuvent être incomplètes
+    await animal.populate("clientId", "nom prenom");
+    if (fields.length) await audit(req, "animal.update", { targetId: animal._id, target: animal.nom, fields });
     res.json({ ...animal.toObject(), client: animal.clientId });
   } catch (err) {
     res.status(400).json({ error: "Erreur lors de la mise à jour de l'animal" });
@@ -104,6 +112,7 @@ router.delete("/:animalId", async (req, res) => {
   try {
     const animal = await Animal.findByIdAndDelete(req.params.animalId);
     if (!animal) return res.status(404).json({ error: "Animal non trouvé" });
+    await audit(req, "animal.delete", { targetId: animal._id, target: animal.nom });
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: "Erreur lors de la suppression de l'animal" });

@@ -1,39 +1,44 @@
-// Paramètres globaux de l'application
+// Paramètres globaux de l'application (lecture : tous ; modification : admin)
 const express = require('express');
 const GlobalSettings = require('../models/GlobalSettings');
-const { isAdmin } = require('./login');
+const User = require('../models/User');
+const { isAdmin } = require('../middleware/auth');
+const { audit } = require('../utils/audit');
 const router = express.Router();
 
-// Route pour gérer les paramètres globaux
+const isBoolean = (value) => (typeof value === 'boolean' ? null : 'valeur oui/non attendue');
+
+// Check of each setting: error text, or null
+const CHECKS = {
+  showStatsFlag: isBoolean,
+  trustedDeviceDays: (value) => (Number.isInteger(value) && value >= 1 && value <= 90 ? null : 'entre 1 et 90 jours'),
+  require2fa: async (value) => {
+    if (typeof value !== 'boolean') return isBoolean(value);
+    const missing = value ? await User.find({ 'totp.enabledAt': null }).distinct('username') : [];
+    return missing.length ? `comptes sans double authentification : ${missing.join(', ')}` : null;
+  },
+};
+
 router.get('/', async (req, res) => {
-  try {
-    const settings = await GlobalSettings.findOne();
-    res.json(settings);
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur lors de la récupération des paramètres.' });
-  }
+  res.json(await GlobalSettings.read());
 });
 
+// Only the settings present in the request are changed
 router.post('/', isAdmin, async (req, res) => {
-  try {
-    const { showStatsFlag } = req.body;
-
-    if (typeof showStatsFlag !== 'boolean') {
-      return res.status(400).json({ error: 'Le champ showStats doit être un booléen.' });
-    }
-
-    let settings = await GlobalSettings.findOne();
-    if (!settings) {
-      settings = new GlobalSettings({ showStatsFlag });
-    } else {
-      settings.showStatsFlag = showStatsFlag;
-    }
-
-    await settings.save();
-    res.status(200).json(settings);
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur lors de la mise à jour des paramètres.' });
+  const current = await GlobalSettings.read();
+  const changes = {};
+  for (const [key, check] of Object.entries(CHECKS)) {
+    const value = req.body?.[key];
+    if (value === undefined || value === current[key]) continue;
+    const error = await check(value);
+    if (error) return res.status(400).json({ error: `Paramètre refusé : ${error}` });
+    changes[key] = value;
   }
+  if (Object.keys(changes).length) {
+    await GlobalSettings.updateOne({}, { $set: changes }, { upsert: true });
+    await audit(req, 'settings.update', { fields: Object.keys(changes) });
+  }
+  res.json(await GlobalSettings.read());
 });
 
 module.exports = router;

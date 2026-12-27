@@ -11,4 +11,7 @@ const CLIENT_FIELDS = ['nom', 'prenom', 'adresse', 'tel', 'mobile', 'email', 'co
 const ANIMAL_FIELDS = ['nom', 'espece', 'race', 'taille', 'couleur', 'comportement', 'dateNaissance', 'activiteDefault', 'decede', 'tarif', 'clientId'];
 const APPOINTMENT_FIELDS = ['animalId', 'title', 'start', 'end', 'comment', 'tarif', 'highlight'];
 
-module.exports = { pick, CLIENT_FIELDS, ANIMAL_FIELDS, APPOINTMENT_FIELDS };
+// Noms des champs réellement modifiés d'un document, à lire avant save() ; sert au journal
+const changedFields = (doc) => [...new Set(doc.modifiedPaths().map((path) => path.split('.')[0]))].filter((path) => path !== 'updatedAt');
+
+module.exports = { pick, changedFields, CLIENT_FIELDS, ANIMAL_FIELDS, APPOINTMENT_FIELDS };

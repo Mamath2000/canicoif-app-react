@@ -1,7 +1,10 @@
+// Creates the "admin" account, or gives back access to it: new password, two-factor authentication removed
 const mongoose = require('mongoose');
-const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const User = require('./models/User');
+const { hashPassword } = require('./utils/password');
+const { revokeAccess } = require('./utils/sessions');
+const { audit } = require('./utils/audit');
 require('dotenv').config();
 
 const ADMIN_USERNAME = 'admin';
@@ -9,32 +12,32 @@ const PASSWORD_LENGTH = 16;
 
 function generateRandomPassword(length) {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let password = '';
-  for (let i = 0; i < length; i++) {
-    password += chars.charAt(crypto.randomInt(chars.length));
-  }
-  return password;
+  return Array.from({ length }, () => chars[crypto.randomInt(chars.length)]).join('');
 }
 
-async function createAdminIfNotExists() {
+async function main() {
   await mongoose.connect(process.env.MONGO_URI);
-  const admin = await User.findOne({ username: ADMIN_USERNAME });
   const password = generateRandomPassword(PASSWORD_LENGTH);
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await hashPassword(password);
+  const admin = await User.findOne({ username: ADMIN_USERNAME });
   if (!admin) {
     await User.create({ username: ADMIN_USERNAME, passwordHash, role: 'admin' });
     console.log('Mot de passe admin généré :', password);
-    console.log('Notez-le, il ne sera plus affiché.');
   } else {
-    // Réinitialisation complète : code temporaire éventuel annulé, sessions en cours refusées
     await User.updateOne({ _id: admin._id }, {
       $set: { passwordHash, resetFlag: false, tempPasswordHash: null },
-      $inc: { tokenVersion: 1 },
+      $unset: { totp: 1, recoveryCodes: 1 },
     });
+    await revokeAccess(admin._id, { passkeys: true });
     console.log('Mot de passe admin réinitialisé :', password);
-    console.log('Notez-le, il ne sera plus affiché.');
+    console.log('Double authentification, clés d\'accès, appareils de confiance et sessions du compte supprimés.');
   }
+  await audit({ ip: 'serveur' }, 'user.init-admin', { user: { username: 'serveur' }, target: ADMIN_USERNAME });
+  console.log('Notez-le, il ne sera plus affiché.');
   await mongoose.disconnect();
 }
 
-createAdminIfNotExists();
+main().catch((err) => {
+  console.error(err.message);
+  process.exit(1);
+});
