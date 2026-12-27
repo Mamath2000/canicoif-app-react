@@ -7,6 +7,7 @@ import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import IconButton from "@mui/material/IconButton";
 import Checkbox from "@mui/material/Checkbox";
+import Alert from "@mui/material/Alert";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import { MdPets, MdClose, MdPersonAdd } from "react-icons/md";
 import AnimalSearchModal from "./AnimalSearchModal";
@@ -18,6 +19,7 @@ import { useClientModal } from "../hooks/useClientModal";
 import { useAnimalModal } from "../hooks/useAnimalModal";
 import { useAnimaux } from "../hooks/useAnimaux";
 import { useClients } from "../hooks/useClients";
+import { errorMessage } from "../utils/errors";
 
 const emptyAppointment = {
   title: "",
@@ -42,9 +44,12 @@ export default function AppointmentEditModal({
   const [selectedAnimal, setSelectedAnimal] = useState(null);
 
   const [showAnimalSearch, setShowAnimalSearch] = useState(false);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   // Remplit le formulaire si un appointment est passé en prop
   useEffect(() => {
+    setError("");
     if (appointmentProp) {
       setSelectedAnimal(null);
       setForm({
@@ -172,8 +177,22 @@ export default function AppointmentEditModal({
       tarif: form.tarif ? Number(form.tarif) : null,
       highlight: !!form.highlight,
     };
-    if (onSaved) await onSaved(dataToSave);
-    onClose();
+    await runAction(() => onSaved?.(dataToSave), "Le rendez-vous n'a pas été enregistré.");
+  };
+
+  // En cas d'échec, la fenêtre reste ouverte avec la saisie
+  const runAction = async (action, failure) => {
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      await action();
+      onClose();
+    } catch (err) {
+      setError(errorMessage(err, failure));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleChange = (e) => {
@@ -363,12 +382,14 @@ export default function AppointmentEditModal({
                 </div>
               </div>
             )}
+            {error && <Alert severity="error" sx={{ mt: 1 }}>{error}</Alert>}
           </DialogContent>
           <DialogActions sx={{ px: 2, pb: 1 }}>
             {appointmentProp?._id && (
               <Button
                 color="error"
-                onClick={() => onDelete && onDelete(appointment)}
+                onClick={() => runAction(() => onDelete?.(appointment), "Le rendez-vous n'a pas été supprimé.")}
+                disabled={saving}
                 sx={{ mr: "auto" }}
                 size="small"
               >
@@ -376,7 +397,7 @@ export default function AppointmentEditModal({
               </Button>
             )}
             <Button onClick={onClose} size="small">Annuler</Button>
-            <Button type="submit" variant="contained" size="small">Valider</Button>
+            <Button type="submit" variant="contained" size="small" disabled={saving}>Valider</Button>
           </DialogActions>
         </form>
         <AnimalSearchModal

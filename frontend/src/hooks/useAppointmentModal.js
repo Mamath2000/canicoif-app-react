@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAppointments } from "./useAppointments";
+import { errorMessage, notifyError, refreshQuietly } from "../utils/errors";
 
 export function useAppointmentModal(refreshParents) {
   const {
@@ -21,15 +22,14 @@ export function useAppointmentModal(refreshParents) {
   // Handler pour enregistrer un rendez-vous
   const handleSaveAppointment = async (data) => {
     await saveAppointment(data);
-    refreshParents && await refreshParents();
-
+    await refreshQuietly(refreshParents);
     closeModal();
   };
 
   // Handler pour supprimer un rendez-vous
   const handleDeleteAppointment = async (data) => {
     await deleteAppointment(data);
-    refreshParents && await refreshParents();
+    await refreshQuietly(refreshParents);
     closeModal();
   };
 
@@ -59,8 +59,12 @@ export function useAppointmentModal(refreshParents) {
   };
 
   const handleEventDrop = async (data) => {
-    await updateAppointment(data);
-    refreshParents && await refreshParents();
+    try {
+      await updateAppointment(data);
+    } catch (error) {
+      notifyError(errorMessage(error, "Le rendez-vous n'a pas été déplacé."));
+    }
+    await refreshQuietly(refreshParents);
   };
 
   return {

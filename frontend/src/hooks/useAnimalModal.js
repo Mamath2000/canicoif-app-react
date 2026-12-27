@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAnimaux } from "./useAnimaux";
+import { refreshQuietly } from "../utils/errors";
 
 export function useAnimalModal(refreshParents) {
   
@@ -37,7 +38,7 @@ export function useAnimalModal(refreshParents) {
   // Sauvegarde l'animal
   const handleSaveAnimalModal = async (animalData) => {
     await saveAnimal(animalData);
-    refreshParents && await refreshParents();
+    await refreshQuietly(refreshParents);
     closeModal();
   };
 

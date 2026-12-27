@@ -83,7 +83,7 @@ export default function UserManagement() {
     <div style={{ maxWidth: 900, minWidth: 700, margin: 'auto' }}>
       <h2>Gestion des utilisateurs</h2>
       {error && <div style={{ color: 'red' }}>{error}</div>}
-      <form onSubmit={handleCreateUser} style={{ marginBottom: 24, display: 'flex', gap: 16, alignItems: 'center' }}>
+      <form onSubmit={handleCreateUser} style={{ marginBottom: 24, display: 'flex', gap: 16, alignItems: 'flex-start' }}>
         <TextField
           label="Nom d'utilisateur"
           value={newUser.username}
@@ -94,6 +94,7 @@ export default function UserManagement() {
         <TextField
           label="Mot de passe"
           type="password"
+          helperText="12 caractères au moins"
           value={newUser.password}
           onChange={e => setNewUser({ ...newUser, password: e.target.value })}
           required

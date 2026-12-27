@@ -34,7 +34,6 @@ const searchAnimaux = async (filters) => {
     } else {
       await axios.post(`/api/animaux`, animalData);
     }
-    await fetchRecentsAnimaux();
   };
 
   const fetchAnimalById = async (animalId, withClient = false, withAppointments = false) => {

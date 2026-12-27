@@ -8,12 +8,14 @@ import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import Box from '@mui/material/Box';
 import Pagination from '@mui/material/Pagination';
+import Alert from '@mui/material/Alert';
 
 import ESPECES from '../data/espece.json';
 import TAILLES from '../data/taille.json';
 import COMPORTEMENTS from '../data/comportement.json';
 
 import { useAppointments } from "../hooks/useAppointments";
+import { errorMessage } from "../utils/errors";
 
 
 const emptyAnimal = {
@@ -38,8 +40,11 @@ export default function AnimalModal({
 }) {
   const [form, setForm] = useState(emptyAnimal);
   const [animalAppointments, setAnimalAppointments] = useState([]);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    setError("");
     // On ne met à jour le form que si open passe à true
     if (open) {
       setForm(editAnimal ? { ...emptyAnimal, ...editAnimal } : emptyAnimal);
@@ -76,7 +81,7 @@ const {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.nom || !form.espece) {
+    if (!form.nom || !form.espece || saving) {
       return;
     }
     // Détecte les rendez-vous modifiés
@@ -90,16 +95,23 @@ const {
     });
 
     // Met à jour les rendez-vous modifiés
-    for (const appointment of appointmentToUpdate) {
-      saveAppointment({
-        _id: appointment._id,
-        comment: appointment.comment,
-        tarif: appointment.tarif,
-      });
+    setSaving(true);
+    setError("");
+    try {
+      for (const appointment of appointmentToUpdate) {
+        await saveAppointment({
+          _id: appointment._id,
+          comment: appointment.comment,
+          tarif: appointment.tarif === "" ? null : Number(appointment.tarif),
+        });
+      }
+      // Enregistre l'animal (envoie le champ tarif)
+      await onSaved?.({ ...form, tarif: form.tarif ? Number(form.tarif) : null });
+    } catch (err) {
+      setError(errorMessage(err, "L'animal n'a pas été enregistré."));
+    } finally {
+      setSaving(false);
     }
-
-    // Enregistre l'animal (envoie le champ tarif)
-    onSaved && await onSaved({ ...form, tarif: form.tarif ? Number(form.tarif) : null });
   };
 
   // Pour gérer l'édition locale des rendez-vous
@@ -310,12 +322,13 @@ const {
               </Box>
             )}
           </Box>
+          {error && <Alert severity="error" sx={{ mt: 1 }}>{error}</Alert>}
         </DialogContent>
         <DialogActions>
           <Button onClick={onClose}>Annuler</Button>
           <Button
             type="submit"
-            disabled={!form.nom || !form.espece}
+            disabled={!form.nom || !form.espece || saving}
             variant="contained"
           >
             {isEditAnimal ? "Enregistrer" : "Ajouter"}

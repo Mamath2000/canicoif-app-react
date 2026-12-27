@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useClients } from "./useClients";
+import { refreshQuietly } from "../utils/errors";
 
 export function useClientModal(refreshParents) {
 
@@ -34,7 +35,7 @@ export function useClientModal(refreshParents) {
 
     const handleSaveClient = async (clientData) => {
         await saveClient(clientData);
-        refreshParents && await refreshParents(clientData);
+        await refreshQuietly(refreshParents, clientData);
     };
 
     return {

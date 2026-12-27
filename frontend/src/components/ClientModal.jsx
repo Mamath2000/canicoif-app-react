@@ -8,10 +8,13 @@ import TextField from '@mui/material/TextField';
 import Box from '@mui/material/Box';
 import AnimalModal from "./AnimalModal";
 import AnimalCard from "./AnimalCard";
+import Alert from '@mui/material/Alert';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import { useAnimalModal } from "../hooks/useAnimalModal";
 import { useClients } from "../hooks/useClients";
+import { errorMessage } from "../utils/errors";
+import { isValidPhone } from "../utils/phone";
 
 
 const emptyClient = {
@@ -57,6 +60,7 @@ export default function ClientModal({
 
   // Remplit le formulaire si un client est passé en prop
   useEffect(() => {
+    setError("");
     if (clientProp) {
       setForm({
         _id: clientProp._id || "",
@@ -85,7 +89,6 @@ export default function ClientModal({
   }, [client && client.animaux && client.animaux.length]);
 
   // Validation simple pour téléphone et email
-  const validatePhone = value => /^(\+?\d{1,3}[- ]?)?\d{6,15}$/.test(value) || value === "";
   const validateEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value === "";
 
   const [errors, setErrors] = useState({ tel: "", mobile: "", email: "" });
@@ -102,7 +105,7 @@ export default function ClientModal({
     if (name === "tel" || name === "mobile") {
       setErrors(errs => ({
         ...errs,
-        [name]: validatePhone(value) ? "" : "Numéro invalide"
+        [name]: isValidPhone(value) ? "" : "Numéro invalide"
       }));
     }
     if (name === "email") {
@@ -146,8 +149,8 @@ export default function ClientModal({
     setError("");
 
     if (
-      (!validatePhone(form.tel) && form.tel) ||
-      (!validatePhone(form.mobile) && form.mobile) ||
+      (!isValidPhone(form.tel) && form.tel) ||
+      (!isValidPhone(form.mobile) && form.mobile) ||
       (!validateEmail(form.email) && form.email)
     ) {
       setError("Veuillez corriger les champs invalides.");
@@ -155,16 +158,15 @@ export default function ClientModal({
       return;
     }
 
-    if (client && client._id) {
-      onSaved && await onSaved(form);
-      onClose();
-    } else {
-      const newClient = onSaved && onSaved(form);
-      setClient(newClient); // Passe en mode édition
-      setEditAnimal(emptyAnimal);
+    try {
+      // Création : la fenêtre reste ouverte et passe en édition (clientProp est mis à jour par onSaved)
+      await onSaved?.(form);
+      if (client?._id) onClose();
+    } catch (err) {
+      setError(errorMessage(err, "Le client n'a pas été enregistré."));
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   const animaux = client && client.animaux ? [...client.animaux] : [];
@@ -227,7 +229,7 @@ export default function ClientModal({
                 size="small"
                 error={!!errors.tel}
                 helperText={errors.tel}
-                inputProps={{ inputMode: "tel", pattern: "[0-9 +\\-]*" }}
+                inputProps={{ inputMode: "tel" }}
                 sx={{ flex: 1.5 }}
               />
               <TextField
@@ -240,7 +242,7 @@ export default function ClientModal({
                 size="small"
                 error={!!errors.mobile}
                 helperText={errors.mobile}
-                inputProps={{ inputMode: "tel", pattern: "[0-9 +\\-]*" }}
+                inputProps={{ inputMode: "tel" }}
                 sx={{ flex: 1.5 }}
               />
             </Box>
@@ -363,7 +365,7 @@ export default function ClientModal({
               )}
             </Box>
           </Box>
-          {error && <div style={{ color: "red", fontSize: 13 }}>{error}</div>}
+          {error && <Alert severity="error" sx={{ mt: 1 }}>{error}</Alert>}
         </DialogContent>
         <DialogActions sx={{ px: 2, pb: 1, justifyContent: "space-between" }}>
           {/* Ajout d'un animal à gauche */}

@@ -7,10 +7,13 @@ import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import './App.css';
 import Button from '@mui/material/Button';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
 import AppointmentEditModal from './components/AppointmentEditModal';
 import AnimalModal from './components/AnimalModal';
 import { getWeekDates } from "./utils/dateUtils";
 import { isTestBannerEnabled, getAppVersion } from "./utils/env";
+import { errorMessage, notifyError } from "./utils/errors";
 import LoginModal from "./components/LoginModal";
 
 // Chargés à l'ouverture seulement (chart.js, gestion des utilisateurs) : bundle initial plus léger
@@ -59,6 +62,14 @@ function App() {
 
   const [role, setRole] = useState(() => localStorage.getItem('jwt_role') || "user");
   const [reset, setReset] = useState(false);
+
+  // Erreurs sans fenêtre ouverte pour les afficher (chargement, glisser-déposer)
+  const [globalError, setGlobalError] = useState("");
+  useEffect(() => {
+    const showError = (event) => setGlobalError(event.detail);
+    window.addEventListener("app-error", showError);
+    return () => window.removeEventListener("app-error", showError);
+  }, []);
   const [userId, setUserId] = useState(() => localStorage.getItem('jwt_id') || "");
 
   // Affichage asynchrone de la bannière de test (optionnel)
@@ -135,12 +146,16 @@ function App() {
 
   // Changement de semaine : seulement les RDV (fetchAppointments calcule la semaine de la date)
   useEffect(() => {
-    if (token && !reset && selectedDate) fetchAppointments(selectedDate);
+    if (token && !reset && selectedDate) {
+      fetchAppointments(selectedDate).catch((error) => notifyError(errorMessage(error, "L'agenda n'a pas été chargé.")));
+    }
   }, [selectedDate, token, reset]);
 
   // Animaux récents : à la connexion, puis après chaque enregistrement (refreshApp)
   useEffect(() => {
-    if (token && !reset) fetchRecentsAnimaux();
+    if (token && !reset) {
+      fetchRecentsAnimaux().catch((error) => notifyError(errorMessage(error, "Les animaux récents n'ont pas été chargés.")));
+    }
   }, [token, reset]);
 
   const handleMiniCalendarChange = (date) => {
@@ -441,7 +456,14 @@ function App() {
     );
   }
 
-  return <ErrorBoundary>{content}</ErrorBoundary>;
+  return (
+    <ErrorBoundary>
+      {content}
+      <Snackbar open={!!globalError && !!token} onClose={(_, reason) => reason !== "clickaway" && setGlobalError("")}>
+        <Alert severity="error" variant="filled" onClose={() => setGlobalError("")}>{globalError}</Alert>
+      </Snackbar>
+    </ErrorBoundary>
+  );
 }
 
 export default App;
