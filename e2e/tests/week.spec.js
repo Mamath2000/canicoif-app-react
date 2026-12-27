@@ -74,7 +74,7 @@ test('agenda sans barre de défilement, panneau fermé ou ouvert', async ({ page
     await expect(event(page, 'Rex')).toBeVisible();
     for (const open of [false, true]) {
       if (open) await event(page, 'Rex').click();
-      if (open) await expect(form(page).getByText('Première visite').or(form(page).getByText('Ouvrir la fiche'))).toBeAttached();
+      if (open) await expect(form(page).getByText('Première visite').or(form(page).getByText('Ouvrir la fiche')).first()).toBeAttached();
       const size = `${width}×${height}, panneau ${open ? 'ouvert' : 'fermé'}`;
       const layout = await page.evaluate(() => {
         const { bottom, right } = document.querySelector('.rbc-time-content').getBoundingClientRect();
