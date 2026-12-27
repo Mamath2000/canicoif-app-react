@@ -15,6 +15,7 @@ it('describes the state of a reminder', () => {
   const text = (state: Parameters<typeof reminderTag>[0]['state'], today: string) => reminderTag({ state, reminder }, at('2027-01-05', '15:00'), today).text;
   expect(text('planned', '2027-01-05')).toBe('Prévu à 15:00');
   expect(text('planned', '2027-01-04')).toBe('Prévu demain à 15:00');
+  expect(text('planned', '2027-01-02')).toBe('Prévu 05/01 à 15:00');
   expect(text('sent', '2027-01-05')).toBe('Envoyé à 11:20');
   expect(text('sent', '2027-01-06')).toBe('Envoyé hier à 11:20');
   expect(text('changed', '2027-01-05')).toBe('Envoyé pour 10:45');

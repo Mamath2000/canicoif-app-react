@@ -161,7 +161,7 @@ function ReminderTable({ rows, sendAt, actionOf }: { rows: ReminderRow[]; sendAt
             </TableCell>
             <TableCell>{shortTime(parisTime(row.start))}</TableCell>
             <TableCell sx={{ color: row.state === 'unreachable' ? colors.muted : undefined }}>{numberText(row)}</TableCell>
-            <TableCell>{row.state === 'unreachable' ? '' : modeName(row.mode)}</TableCell>
+            <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.state === 'unreachable' ? '' : modeName(row.mode)}</TableCell>
             <TableCell><State row={row} sendAt={sendAt} /></TableCell>
             <TableCell align="right">{actionOf(row)}</TableCell>
           </TableRow>

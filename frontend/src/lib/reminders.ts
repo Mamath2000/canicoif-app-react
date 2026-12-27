@@ -20,7 +20,7 @@ const when = (instant: string, today: string) => (parisDay(instant) === today ? 
 
 export function reminderTag({ state, reminder }: Pick<ReminderRow, 'state' | 'reminder'>, sendAt: string, today = parisDay()): { tone: Tone; icon?: IconName; text: string } {
   switch (state) {
-    case 'planned': return { tone: 'info', icon: 'clock', text: `Prévu ${when(sendAt, today)}` };
+    case 'planned': return { tone: 'info', icon: 'clock', text: `Prévu ${when(sendAt, today).replace(/\/\d{4}/, '')}` };
     case 'todo': return { tone: 'warning', text: 'À envoyer' };
     case 'sending': return { tone: 'neutral', text: 'Envoi en cours' };
     case 'sent': return { tone: 'success', icon: 'check', text: `Envoyé ${when(reminder!.at, today)}` };

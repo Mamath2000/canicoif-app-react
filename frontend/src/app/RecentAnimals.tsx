@@ -12,7 +12,7 @@ export default function RecentAnimals() {
   return (
     <Box component="section" aria-label="Animaux récents" sx={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', '@media (max-height: 700px)': { display: 'none' } }}>
       <Box sx={{ flex: 'none', color: colors.darkMuted, fontSize: 12, fontWeight: 600, pb: '6px' }}>Animaux récents</Box>
-      <Box sx={{ flex: '1 1 0', minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', flexWrap: 'wrap', m: '-4px', p: '4px' }}>
+      <Box sx={{ flex: '1 1 0', minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', flexWrap: 'wrap', columnGap: '8px', m: '-4px', p: '4px' }}>
         {animals.map((animal) => (
           <Box
             key={animal._id} component={Link} to={`/clients/${animal.client!._id}`}
