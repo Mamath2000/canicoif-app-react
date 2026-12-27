@@ -27,7 +27,7 @@ avec l'application : rien n'est envoyé à un service externe.
 
 | Zone | Contenu |
 |---|---|
-| Bandeau (haut) | version de l'application, utilisateur connecté et déconnexion (⎋), boutons **Statistiques** (si activées) et **Paramètres** (administrateurs) |
+| Bandeau (haut) | version de l'application, utilisateur connecté et déconnexion (⎋), boutons **Sécurité**, **Statistiques** (si activées) et **Paramètres** (administrateurs) |
 | Colonne de gauche | mini-calendrier (choix de la semaine), boutons **Recherche client** et **Recherche animal**, liste des **animaux récents** (derniers modifiés, clic = fiche de l'animal) |
 | Zone principale | [agenda de la semaine](./agenda.md), du lundi au vendredi, de 8 h à 19 h |
 
@@ -39,4 +39,4 @@ les données saisies n'y sont pas celles du salon.
 - [Agenda et rendez-vous](./agenda.md)
 - [Clients et animaux](./clients-animaux.md)
 - [Recherche](./recherche.md)
-- [Administration](./administration.md) : connexion, utilisateurs, mots de passe, paramètres, statistiques
+- [Administration](./administration.md) : connexion, double authentification, utilisateurs, paramètres, journal, statistiques

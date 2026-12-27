@@ -1,5 +1,6 @@
 # Déploiement type (même structure que la prod) :
-#   - secret dans canicoif.env, non versionné : JWT_SECRET=<openssl rand -hex 32>
+#   - secret dans canicoif.env, non versionné : TOTP_ENC_KEY=<openssl rand -hex 32>
+#     À sauvegarder : sans cette clé, l'app ne redémarre plus dès qu'un compte a activé la double authentification
 #   - `docker compose up -d` utilise l'image publiée ; `docker compose up -d --build` la construit depuis ce dossier
 #   - MongoDB n'est pas publié sur l'hôte : seule l'app y accède, par le réseau Docker du projet
 services:
@@ -15,7 +16,7 @@ services:
       - "8000:8000"
     env_file:
       - path: canicoif.env
-        required: false   # l'app refuse de démarrer sans JWT_SECRET
+        required: false   # sans TOTP_ENC_KEY, la double authentification n'est pas proposée
     environment:
       - MONGO_URI=mongodb://mongo:27017/canicoif
       - ANIMAUX_LIMIT=18
@@ -24,6 +25,8 @@ services:
       - TZ=Europe/Paris
       # Reverse proxy autorisé à transmettre l'adresse du client (limite de tentatives de connexion)
       - TRUST_PROXY=192.168.100.180
+      # Adresse publique de l'app, à laquelle les clés d'accès (empreinte) sont liées ; vide = pas de clés d'accès
+      - APP_ORIGIN=${APP_ORIGIN:-}
     depends_on:
       - mongo
     # healthcheck : défini dans le Dockerfile (fetch Node, pas de curl dans l'image)

@@ -10,9 +10,9 @@ locale.
 
 ## Stack
 
-React (Vite) + Express + MongoDB, authentification JWT. Distribuée en image Docker
+React (Vite) + Express + MongoDB, sessions en base et double authentification. Distribuée en image Docker
 (`mathmath350/canicoif`) ; [`docker-compose.yml`](docker-compose.yml) donne un déploiement type
-(l'app exige `JWT_SECRET` dans l'environnement).
+(secret `TOTP_ENC_KEY` à fournir dans `canicoif.env`).
 
 ## Développement
 
@@ -32,10 +32,25 @@ cd frontend && npm run build && cd ../e2e && npm install && npx playwright insta
 
 | Variable | Rôle |
 |---|---|
-| `JWT_SECRET` | obligatoire : `openssl rand -hex 32` |
+| `TOTP_ENC_KEY` | chiffre les secrets de double authentification : `openssl rand -hex 32`. Sans elle, la 2FA n'est pas proposée ; dès qu'un compte l'a activée, l'app refuse de démarrer sans cette clé. À sauvegarder |
+| `APP_ORIGIN` | adresse de l'app dans le navigateur (`https://…`), à laquelle les clés d'accès sont liées. Vide : pas de clés d'accès |
+| `COOKIE_SECURE` | `false` : accepte une connexion en HTTP simple, **pour le développement seulement** |
 | `MONGO_URI` | base MongoDB |
 | `TRUST_PROXY` | adresses des reverse proxies dont `X-Forwarded-For` est accepté (défaut `192.168.100.180`, vide = aucun) |
 | `TEST_BANNER` | `true` : bandeau « VERSION DE TEST » |
 | `CLIENTS_LIMIT`, `ANIMAUX_LIMIT` | nombre maximal de résultats de recherche |
 
 Les règles métier (jours, semaines, statistiques) sont calculées à l'heure de Paris, quel que soit le fuseau du serveur.
+
+## Passage de la 2.1 à la 2.2
+
+1. Sauvegarder la base, puis ajouter `TOTP_ENC_KEY` à `canicoif.env` et `APP_ORIGIN` à l'environnement. Garder
+   `JWT_SECRET` : il ne sert plus, sauf en cas de retour à la 2.1.
+2. Démarrer la 2.2. Les mots de passe ne changent pas ; chacun se reconnecte une fois.
+3. **L'application ne s'utilise plus que par son adresse HTTPS** (ou `localhost`) : en HTTP simple, le navigateur
+   refuse le cookie de session.
+4. Chaque utilisateur active sa double authentification depuis **Sécurité**, quand il le souhaite.
+5. Quand tous les comptes l'ont activée, l'admin peut la rendre obligatoire dans **Paramètres**.
+
+Retour arrière : redémarrer l'image 2.1.x sur la même base. Les champs et collections de la 2.2 sont ignorés, la
+connexion redevient par mot de passe seul.

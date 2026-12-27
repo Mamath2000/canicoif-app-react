@@ -109,7 +109,9 @@ setup-env:
 	@echo "📝 Création du fichier .env..."
 	@if [ ! -f "backend/.env" ]; then \
 		echo "MONGO_URI=mongodb://localhost:27017/canicoif" > backend/.env; \
-		echo "JWT_SECRET=$$(openssl rand -base64 32)" >> backend/.env; \
+		echo "TOTP_ENC_KEY=$$(openssl rand -hex 32)" >> backend/.env; \
+		echo "APP_ORIGIN=http://localhost:5173" >> backend/.env; \
+		echo "COOKIE_SECURE=false" >> backend/.env; \
 		echo "NODE_ENV=development" >> backend/.env; \
 		echo "PORT=8000" >> backend/.env; \
 		echo "✅ Fichier .env créé dans backend/"; \
