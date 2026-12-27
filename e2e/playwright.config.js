@@ -1,9 +1,11 @@
 const { defineConfig } = require('@playwright/test');
 
-const PORT = Number(process.env.E2E_PORT) || 4173;
+// E2E_NEXT=1: tests of the new front end (frontend-next), until it replaces the current one
+const NEXT = Boolean(process.env.E2E_NEXT);
+const PORT = Number(process.env.E2E_PORT) || (NEXT ? 4174 : 4173);
 
 module.exports = defineConfig({
-  testDir: 'tests',
+  testDir: NEXT ? 'next' : 'tests',
   // One server and one database for all tests
   workers: 1,
   timeout: 20_000,
@@ -21,11 +23,11 @@ module.exports = defineConfig({
   },
   projects: [
     { name: 'pc', use: { viewport: { width: 1440, height: 900 } } },
-    { name: 'phone', testMatch: 'auth.spec.js', use: { viewport: { width: 390, height: 844 }, hasTouch: true } },
+    { name: 'phone', testMatch: NEXT ? '*.spec.js' : 'auth.spec.js', use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
   ],
   webServer: {
     command: 'node server.js',
-    env: { E2E_PORT: String(PORT) },
+    env: { E2E_PORT: String(PORT), FRONT_DIST: NEXT ? '../frontend-next/dist' : '' },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
   },

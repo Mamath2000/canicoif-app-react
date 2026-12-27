@@ -45,7 +45,7 @@ app.use('/api/users', require('./routes/users'));
 app.use('/api/audit', require('./routes/audit'));
 
 // 📁 Fichiers statiques du frontend (build Vite)
-const frontendPath = path.join(__dirname, '../frontend/dist');
+const frontendPath = path.resolve(__dirname, process.env.FRONT_DIST || '../frontend/dist');
 // Fichiers de build versionnés (/assets, nom avec hash) : cache long ; index.html jamais en cache
 app.use(express.static(frontendPath, {
   setHeaders(res, filePath) {

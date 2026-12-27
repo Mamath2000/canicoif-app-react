@@ -28,6 +28,9 @@ cd backend && npm test                          # API
 cd frontend && npm run build && cd ../e2e && npm install && npx playwright install chromium && npm test   # navigateur
 ```
 
+Le front de la version 3 est écrit à côté de l'actuel, dans `frontend-next/` (TypeScript), jusqu'à la bascule :
+`cd frontend-next && npm install && npm test && npm run lint && npm run build`, puis `E2E_NEXT=1 npm test` dans `e2e/`.
+
 ## Variables d'environnement
 
 | Variable | Rôle |
