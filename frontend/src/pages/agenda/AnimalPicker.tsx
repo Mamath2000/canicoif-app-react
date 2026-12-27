@@ -13,10 +13,13 @@ const MAX_OPTIONS = 12;
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-// One line per animal; clients without animal only when they are wanted. Animals whose name starts with a typed word come first.
+// One line per animal; clients without animal only when they are wanted. Lines where the animal or client name starts with a typed word come first.
 function toMatches(clients: ClientWithAnimals[], withEmptyClients: boolean, query: string): Match[] {
   const words = plain(query).split(/\s+/).filter(Boolean);
-  const rank = ({ animal }: Match) => (animal && words.some((word) => plain(animal.nom).startsWith(word)) ? 0 : 1);
+  const rank = ({ client, animal }: Match) => {
+    const names = [animal?.nom, client.nom, client.prenom].map((name) => plain(name || ''));
+    return words.some((word) => names.some((name) => name.startsWith(word))) ? 0 : 1;
+  };
   return clients.flatMap(({ animaux, ...client }): Match[] => (
     animaux.length ? animaux.map((animal) => ({ client, animal })) : withEmptyClients ? [{ client }] : []
   )).sort((a, b) => rank(a) - rank(b)).slice(0, MAX_OPTIONS);
@@ -32,7 +35,7 @@ export default function AnimalPicker({ label, onPick, withEmptyClients = false, 
     const timer = setTimeout(() => setQuery(text.trim()), 200);
     return () => clearTimeout(timer);
   }, [text]);
-  const { data, error, loading } = useFetch<{ clients: ClientWithAnimals[] }>(query.length > 1 ? `/api/search?${new URLSearchParams({ q: query, first: 'animal' })}` : null, { keep: true, failure: 'Recherche impossible.' });
+  const { data, error, loading } = useFetch<{ clients: ClientWithAnimals[] }>(query.length > 1 ? `/api/search?${new URLSearchParams({ q: query })}` : null, { keep: true, failure: 'Recherche impossible.' });
   const searching = text.trim().length > 1;
   const pending = loading || query !== text.trim();
 

@@ -83,8 +83,11 @@ test('recherche d\'animaux : les noms commençant par la saisie en premier', asy
   assert.deepEqual(data.animals.map((a) => a.nom).sort().slice(0, 4), ['Erios', 'Griotte', 'Rio', 'Rïo']);
   assert.deepEqual(data.animals.slice(0, 2).map((a) => a.client.nom), ['Zola', 'Zola']);
   assert.deepEqual(data.animals.slice(2).map((a) => a.nom), ['Erios', 'Griotte']);
-  assert.deepEqual(await names({ q: 'rio' }), ['Aubert', 'Zola']);
-  assert.deepEqual(await names({ q: 'rio', first: 'animal' }), ['Zola', 'Aubert']);
+  assert.deepEqual(await names({ q: 'rio' }), ['Zola', 'Aubert']);
+  assert.deepEqual(await names({ animal: 'rio' }), ['Zola', 'Aubert']);
+  await owner('Azola');
+  assert.deepEqual(await names({ nom: 'zol' }), ['Zola', 'Azola']);
+  assert.deepEqual(await names({ q: 'zol' }), ['Zola', 'Azola']);
 });
 
 test('RDV : la fin doit suivre le début, le même jour à Paris', async () => {

@@ -36,7 +36,7 @@ const paginate = (model, query, first, sort, page) => model.aggregate([
 const nameStartsWith = (texts) => ({ $or: texts.map((text) => ({ $regexMatch: { input: '$nom', regex: startRegex(text) } })) });
 
 // Clients. ?q= words on anything, all required ; nom= ; animal= ; tel=  ; archives=true and decedes=true to include them ; page=
-// first=animal lists first the owners of an animal whose name starts with a word of q
+// Listed first: clients whose name starts with the typed text, and owners of an animal whose name does
 router.get('/', async (req, res) => {
   const text = textOf(req.query.q);
   const page = pageOf(req.query.page);
@@ -55,13 +55,22 @@ router.get('/', async (req, res) => {
   if (req.query.archives !== 'true') conditions.push({ archive: { $ne: true } });
   const query = conditions.length ? { $and: conditions } : {};
 
-  const owners = req.query.first === 'animal' && !phone && terms.length
-    ? await Animal.find({ ...animalFilter, $or: terms.map((term) => ({ nom: startRegex(term) })) }).distinct('clientId')
+  const words = phone ? [] : terms;
+  const [clientStarts, animalStarts] = [req.query.nom, req.query.animal].map((value) => {
+    const typed = wordsOf(value).join(' ');
+    return (typed ? [...words, typed] : words).map(startRegex);
+  });
+  const owners = animalStarts.length
+    ? await Animal.find({ ...animalFilter, $or: animalStarts.map((nom) => ({ nom })) }).distinct('clientId')
     : [];
+  const first = { $or: [
+    { $in: ['$_id', owners] },
+    ...clientStarts.flatMap((regex) => ['$nom', '$prenom'].map((field) => ({ $regexMatch: { input: { $ifNull: [field, ''] }, regex } }))),
+  ] };
 
   const [total, clients] = await Promise.all([
     Client.countDocuments(query),
-    paginate(Client, query, { $in: ['$_id', owners] }, { nom: 1, prenom: 1, _id: 1 }, page),
+    paginate(Client, query, first, { nom: 1, prenom: 1, _id: 1 }, page),
   ]);
   const animals = await Animal.find({ ...animalFilter, clientId: { $in: clients.map((c) => c._id) } }).sort({ decede: 1, nom: 1 }).lean();
   res.json({
