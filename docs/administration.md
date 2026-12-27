@@ -1,7 +1,7 @@
 ---
 title: Administration
-description: Connexion, sécurité du compte, utilisateurs, paramètres, journal et statistiques
-sidebar_position: 6
+description: Connexion, sécurité du compte, utilisateurs, paramètres et journal
+sidebar_position: 7
 ---
 
 # Administration
@@ -51,7 +51,7 @@ aussitôt si un appareil est perdu.
 
 | Rôle | Droits |
 |---|---|
-| `user` | agenda, clients, animaux, recherche, rappels SMS, statistiques (si activées) |
+| `user` | agenda, clients, animaux, recherche, rappels SMS, statistiques (si autorisées) |
 | `admin` | idem + **Paramètres** (icône de réglages) : salon, rappels SMS, utilisateurs, sécurité, journal |
 
 ## Gestion des utilisateurs (admin)
@@ -59,6 +59,8 @@ aussitôt si un appareil est perdu.
 **Paramètres** → **Utilisateurs** :
 
 - **Créer** un utilisateur : nom, mot de passe (12 caractères au moins), rôle ;
+- **Statistiques** : case qui affiche ou masque les [statistiques](./statistiques.md) pour ce compte, administrateurs
+  compris ; décochée pour un nouveau compte ;
 - **Supprimer** un utilisateur (avec confirmation) : il est déconnecté aussitôt ;
 - **Réinitialiser un mot de passe** : voir ci-dessous.
 
@@ -87,7 +89,6 @@ Une étiquette **2FA** ou **Sans 2FA** montre quels comptes l'ont activée.
 |---|---|
 | Nom et téléphone du salon | section **Salon et horaires**. Les horaires de l'agenda sont fixes : lundi au vendredi, 8 h à 19 h |
 | Rappels SMS | section **Rappels SMS**, voir [Rappels SMS](./rappels-sms.md#paramètres-admin) |
-| Statistiques | section **Utilisateurs** : les affiche dans le menu, pour tous les utilisateurs |
 | Double authentification obligatoire | section **Sécurité** : plus personne ne peut la désactiver, et un nouveau compte doit l'activer à sa première connexion. Possible seulement quand tous les comptes l'ont activée |
 | Confiance d'un appareil | section **Sécurité** : nombre de jours sans ressaisir le code, de 1 à 90 (30 par défaut) ; s'applique aussi aux appareils déjà enregistrés |
 
@@ -95,11 +96,3 @@ Une étiquette **2FA** ou **Sans 2FA** montre quels comptes l'ont activée.
 
 **Paramètres** → **Journal** : connexions, échecs, créations, modifications, suppressions et rappels SMS, avec la date, le compte et
 l'adresse. Les valeurs saisies n'y figurent pas, seulement le nom des champs modifiés. Conservation : 12 mois.
-
-## Statistiques
-
-Deux graphiques comparent l'**année en cours** à l'**année précédente** :
-
-- nombre de rendez-vous **par semaine** (S1 à S52, ou S53 les années qui en ont une) ; les années sont celles des
-  semaines ISO : du 1er au 3 janvier 2027, on est encore dans la semaine 53 de 2026 ;
-- nombre de rendez-vous **par mois**.

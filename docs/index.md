@@ -28,7 +28,7 @@ sont transmis (voir [Rappels SMS](./rappels-sms.md#confidentialité-rgpd)).
 
 | Zone | Contenu |
 |---|---|
-| Menu de gauche | **Agenda**, **Clients et animaux**, **Rappels SMS**, **Statistiques** (si activées) |
+| Menu de gauche | **Agenda**, **Clients et animaux**, **Rappels SMS**, **Statistiques** (si autorisées) |
 | Sous le menu | mini-calendrier (un clic affiche la semaine), **animaux récents** (derniers modifiés, un clic ouvre la fiche du client) |
 | En bas à gauche | nom du compte et version (un clic ouvre **Mon compte**), réglages (administrateurs), déconnexion |
 
@@ -60,4 +60,5 @@ Un bandeau rouge **VERSION DE TEST** s'affiche en haut d'une instance de test : 
 - [Clients et animaux](./clients-animaux.md)
 - [Recherche](./recherche.md)
 - [Rappels SMS](./rappels-sms.md)
-- [Administration](./administration.md) : connexion, double authentification, utilisateurs, paramètres, journal, statistiques
+- [Statistiques](./statistiques.md)
+- [Administration](./administration.md) : connexion, double authentification, utilisateurs, paramètres, journal

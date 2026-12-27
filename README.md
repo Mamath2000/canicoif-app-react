@@ -53,6 +53,12 @@ L'envoi automatique est fait par l'app elle-même, chaque minute : une seule ins
 fournisseur, écrire son pilote dans `backend/sms/providers/` (interface décrite dans `index.js`), puis définir
 `SMS_PROVIDER`.
 
+## Passage de la 3.1 à la 3.2
+
+Aucune migration. L'accès aux statistiques se règle désormais compte par compte, dans **Paramètres** → **Utilisateurs** ;
+chaque compte garde d'abord l'accès que donnait l'ancien réglage commun. Retour arrière : redémarrer l'image 3.1.x, l'ancien
+réglage commun s'applique de nouveau.
+
 ## Passage de la 3.0 à la 3.1
 
 1. Sauvegarder la base, puis démarrer la 3.1 sur la même base. Rien ne part : envois simulés, envoi automatique désactivé.
