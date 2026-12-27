@@ -1,0 +1,119 @@
+import { useState, type FormEvent } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import { api, emit, errorMessage } from '../../api/client';
+import { useFetch } from '../../api/useFetch';
+import { useSession } from '../../app/session';
+import { colors } from '../../app/theme';
+import Card from '../../ui/Card';
+import Confirm, { type Confirmation } from '../../ui/Confirm';
+import Field from '../../ui/Field';
+import Segmented from '../../ui/Segmented';
+import Tag from '../../ui/Tag';
+import SettingRow from './SettingRow';
+import { useSaveSettings } from './useSaveSettings';
+
+type UserRow = { _id: string; username: string; role: string; resetFlag: boolean; twoFactor: boolean; passkeys: number };
+const EMPTY = { username: '', password: '', role: 'user' };
+
+export default function UsersSection() {
+  const { settings } = useSession();
+  const { save, saving, error: settingsError } = useSaveSettings();
+  const { data: users, error: loadError } = useFetch<UserRow[]>('/api/users', { failure: "La liste des utilisateurs n'a pas été chargée." });
+  const [form, setForm] = useState(EMPTY);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [confirmation, setConfirmation] = useState<Confirmation>();
+  // Temporary code just created: shown once
+  const [tempCode, setTempCode] = useState<{ username: string; code: string }>();
+  const change = (name: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [name]: value }));
+
+  const create = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await api.post('/api/users', form);
+      setForm(EMPTY);
+      emit('changed');
+    } catch (err) {
+      setError(errorMessage(err, "L'utilisateur n'a pas été créé."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resetPassword = ({ _id, username }: UserRow): Confirmation => ({
+    title: 'Réinitialiser le mot de passe',
+    text: `Le mot de passe actuel de ${username} ne fonctionnera plus et ses sessions seront fermées. Un code temporaire s'affichera, à lui transmettre.`,
+    confirm: 'Réinitialiser',
+    failure: "Le mot de passe n'a pas été réinitialisé.",
+    run: async () => {
+      const { data } = await api.post<{ tempPassword: string }>(`/api/users/${_id}/flag-reset`);
+      setTempCode({ username, code: data.tempPassword });
+      emit('changed');
+    },
+  });
+  const resetTwoFactor = ({ _id, username }: UserRow): Confirmation => ({
+    title: 'Réinitialiser la double authentification',
+    text: `${username} se reconnectera avec son seul mot de passe. Ses clés d'accès, ses appareils de confiance et ses sessions sont supprimés.`,
+    confirm: 'Réinitialiser',
+    failure: "La double authentification n'a pas été réinitialisée.",
+    run: async () => { await api.post(`/api/users/${_id}/reset-2fa`); emit('changed'); },
+  });
+  const remove = ({ _id, username }: UserRow): Confirmation => ({
+    title: "Supprimer l'utilisateur",
+    text: `Le compte ${username} est supprimé et déconnecté aussitôt. Cette action est irréversible.`,
+    confirm: 'Supprimer',
+    failure: "L'utilisateur n'a pas été supprimé.",
+    run: async () => { await api.delete(`/api/users/${_id}`); emit('changed'); },
+  });
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <Card title="Utilisateurs">
+        {(loadError || error) && <Alert severity="error" sx={{ mb: 2 }}>{loadError || error}</Alert>}
+        {tempCode && (
+          <Alert severity="success" onClose={() => setTempCode(undefined)} sx={{ mb: 2 }}>
+            Code temporaire de {tempCode.username} : <strong>{tempCode.code}</strong>. Valable 24 heures, pour une seule connexion.
+          </Alert>
+        )}
+        <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+          {users?.map((user) => (
+            <Box component="li" key={user._id} aria-label={user.username} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, py: '10px', borderTop: `1px solid ${colors.line}` }}>
+              <Box sx={{ flex: '1 1 220px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
+                <Typography sx={{ fontWeight: 700 }}>{user.username}</Typography>
+                <Tag>{user.role === 'admin' ? 'Admin' : 'Utilisateur'}</Tag>
+                {user.twoFactor ? <Tag tone="success" check>2FA</Tag> : <Tag tone="warning">Sans 2FA</Tag>}
+                {user.passkeys > 0 && <Tag>{user.passkeys} {user.passkeys > 1 ? 'clés' : 'clé'}</Tag>}
+                {user.resetFlag && <Tag tone="warning">Réinitialisation en attente</Tag>}
+              </Box>
+              {(user.twoFactor || user.passkeys > 0) && <Button onClick={() => setConfirmation(resetTwoFactor(user))}>Réinit. 2FA</Button>}
+              {user.username !== 'admin' && <Button onClick={() => setConfirmation(resetPassword(user))}>Réinit. mot de passe</Button>}
+              {user.username !== 'admin' && <Button color="error" onClick={() => setConfirmation(remove(user))}>Supprimer</Button>}
+            </Box>
+          ))}
+        </Box>
+      </Card>
+      <Card title="Nouvel utilisateur">
+        <Box component="form" onSubmit={create} sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: '12px', alignItems: 'start' }}>
+          <Field label="Nom d'utilisateur" value={form.username} onChange={change('username')} required inputProps={{ autoComplete: 'off', autoCapitalize: 'none' }} />
+          <Field label="Mot de passe" type="password" value={form.password} onChange={change('password')} required help="12 caractères au moins" inputProps={{ minLength: 12, autoComplete: 'new-password' }} />
+          <Field label="Rôle" value={form.role} onChange={change('role')} options={[['user', 'Utilisateur'], ['admin', 'Admin']]} />
+          <Button type="submit" variant="contained" color="primary" disabled={busy} sx={{ mt: '24px' }}>Créer</Button>
+        </Box>
+      </Card>
+      <Card>
+        <Box sx={{ mt: '-16px', mb: '-16px', '& > div': { borderTop: 0 } }}>
+          <SettingRow title="Statistiques" text="Affiche les statistiques dans le menu, pour tous les utilisateurs.">
+            <Segmented label="Statistiques" disabled={saving} value={settings.showStatsFlag ? 'on' : 'off'} options={[['on', 'Affichées'], ['off', 'Masquées']]} onChange={(value) => save({ showStatsFlag: value === 'on' })} />
+          </SettingRow>
+        </Box>
+        {settingsError && <Alert severity="error">{settingsError}</Alert>}
+      </Card>
+      {confirmation && <Confirm {...confirmation} onClose={() => setConfirmation(undefined)} />}
+    </Box>
+  );
+}
