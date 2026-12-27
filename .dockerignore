@@ -13,3 +13,4 @@ docs
 *.md
 *.log
 backend/test
+e2e

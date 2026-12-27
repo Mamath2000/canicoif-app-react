@@ -14,7 +14,7 @@ Ouverte depuis la [recherche client](./recherche.md), depuis un rendez-vous ou d
 |---|---|
 | Nom, Prénom | |
 | Rue, Code postal, Ville | |
-| Téléphone, Mobile, Email | le téléphone et le mobile servent à la recherche |
+| Téléphone, Mobile, Email | le téléphone et le mobile servent à la recherche ; espaces, points et tirets acceptés, retirés à l'enregistrement |
 | Commentaire | note libre |
 | Archiver | client qui ne vient plus : masqué par défaut dans les recherches, rien n'est supprimé |
 

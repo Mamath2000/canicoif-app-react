@@ -59,5 +59,8 @@ sont modifiables directement (icône d'édition).
 - **Dissocier l'animal** : icône 🐾 barrée ; le rendez-vous redevient libre et ses champs sont vidés.
 - **Supprimer** : bouton **Supprimer** de la fenêtre (rendez-vous existant uniquement).
 
+Si l'enregistrement échoue (réseau coupé, par exemple), un message s'affiche et la fenêtre reste ouverte avec la
+saisie : il suffit de valider à nouveau. Un rendez-vous déplacé revient à sa place.
+
 L'activité et le tarif réellement pratiqués peuvent aussi être corrigés après coup depuis
 l'historique de la [fiche de l'animal](./clients-animaux.md#historique-des-rendez-vous).
