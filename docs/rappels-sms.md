@@ -9,8 +9,8 @@ sidebar_position: 5
 Un SMS rappelle au client son rendez-vous. Il part **automatiquement** la veille, ou **à la demande**.
 
 :::caution Envois simulés
-Tant qu'aucun fournisseur de SMS n'est branché, l'application affiche **Envois simulés** : tout fonctionne à l'écran,
-mais **aucun SMS ne part**.
+Tant qu'aucun fournisseur de SMS n'est configuré, l'application affiche **Envois simulés** : tout fonctionne à l'écran,
+mais **aucun SMS ne part**. Les envois réels passent par OVHcloud (réglage du serveur, décrit dans le `README.md`).
 :::
 
 ![Rappels du lendemain](./img/Canicoif-Rappels.png)
@@ -79,10 +79,17 @@ L'aperçu donne le nombre de SMS facturés. Un SMS contient 160 caractères ; ê
 
 Le **téléphone du salon** (section **Salon et horaires**) doit être renseigné si le message le contient.
 
+## Envoi par OVHcloud
+
+- Les SMS sont débités du pack acheté chez OVHcloud : une fois le pack vide, les envois échouent.
+- Le client **ne peut pas répondre** à un expéditeur nominatif : laisser le téléphone du salon (`{telephone}`) dans le
+  message.
+- Un SMS qui n'a pas pu être remis dans les 12 heures est abandonné.
+
 ## Confidentialité (RGPD)
 
 - **Ce qui sort de l'application** : pour chaque rappel, le numéro de mobile et le texte du message sont transmis au
-  fournisseur de SMS. Rien d'autre : ni adresse, ni commentaire, ni historique.
+  fournisseur de SMS (OVHcloud). Rien d'autre : ni adresse, ni commentaire, ni historique.
 - **Informer les clients**, par exemple par une affichette et à la prise du numéro : « Votre numéro sert à vous rappeler
   vos rendez-vous par SMS. Vous pouvez le refuser à tout moment, auprès du salon. »
 - **Refus** : passer le client en mode **Jamais**.
