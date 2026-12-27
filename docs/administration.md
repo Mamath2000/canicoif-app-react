@@ -31,8 +31,8 @@ Facultative, mais conseillée : un mot de passe volé ne suffit plus pour se con
 2. Saisir le code à 6 chiffres affiché par cette application.
 3. Noter les **10 codes de secours**, affichés une seule fois. Chacun remplace une fois le code du téléphone.
 
-À la connexion, **Faire confiance à cet appareil** évite de ressaisir le code pendant 30 jours (durée réglable par
-l'administrateur). Ne pas cocher sur un appareil partagé.
+À la connexion, après le code, l'application demande s'il faut **faire confiance à cet appareil**. **Oui** évite de
+ressaisir le code pendant 30 jours (durée réglable par l'administrateur). Répondre **Non** sur un appareil partagé.
 
 Téléphone perdu : utiliser un code de secours, ou demander à l'administrateur de réinitialiser la double
 authentification.

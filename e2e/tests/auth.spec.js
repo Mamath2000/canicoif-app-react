@@ -32,8 +32,9 @@ test('2FA : activation, connexion avec code, appareil de confiance, code de seco
   await other.getByRole('button', { name: 'Se connecter' }).click();
   await expect(other.getByRole('alert')).toContainText('Code incorrect');
   await other.getByRole('textbox', { name: 'Code' }).fill(totpCode(secret));
-  await expect(other.getByLabel('Faire confiance à cet appareil 30 jours')).toBeChecked();
   await other.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(other.getByText('Faire confiance à cet appareil pendant 30 jours ?')).toBeVisible();
+  await other.getByRole('button', { name: 'Oui' }).click();
   await expectSignedIn(other);
   await logout(other);
   await submitPassword(other, user);
@@ -46,6 +47,7 @@ test('2FA : activation, connexion avec code, appareil de confiance, code de seco
   await page.getByRole('button', { name: 'Code de secours' }).click();
   await page.getByRole('textbox', { name: 'Code de secours' }).fill(codes[0]);
   await page.getByRole('button', { name: 'Se connecter' }).click();
+  await page.getByRole('button', { name: 'Non' }).click();
   await expectSignedIn(page);
 
   await openAccount(page);

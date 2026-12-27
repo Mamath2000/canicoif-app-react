@@ -1,4 +1,4 @@
-export type Step = 'login' | 'totp' | 'reset' | 'enroll' | 'full';
+export type Step = 'login' | 'totp' | 'trust' | 'reset' | 'enroll' | 'full';
 export type User = { id: string; username: string; role: 'user' | 'admin'; twoFactor: boolean };
 export type Session = { step: Step; user: User | null; passkeys: boolean; trustedDeviceDays: number };
 // statsAccess: of the signed-in account

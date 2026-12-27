@@ -19,6 +19,12 @@ const post = (path, as, body = {}, extra = {}) => api.call('POST', path, { as, b
 const get = (path, as) => api.call('GET', path, { as });
 const codeAt = (secret, steps = 0) => new TOTP({ secret: Secret.fromBase32(secret) }).generate({ timestamp: Date.now() + steps * 30000 });
 
+// Second step, then the answer to "trust this device?"
+async function secondFactor(as, body, trust = false) {
+  const accepted = await post('/api/auth/totp', as, body);
+  return accepted.status === 200 ? post('/api/auth/trust', accepted.session, { trust }) : accepted;
+}
+
 const createUser = async (fields = {}) => User.create({ username: `compte${++counter}`, passwordHash: await hashPassword(PASSWORD), ...fields });
 
 // Account with 2FA enabled through the API; the last accepted time step is cleared so that tests do not wait
@@ -104,9 +110,17 @@ test('connexion en deux étapes : rien d\'accessible avant le code, un code ne s
 
   const code = codeAt(secret);
   const done = await post('/api/auth/totp', first.session, { code: `${code.slice(0, 3)} ${code.slice(3)}` });
-  assert.equal(done.data.step, 'full');
-  assert.equal((await get('/api/clients', done.session)).status, 200);
+  assert.deepEqual(done.data, { step: 'trust' });
+  assert.equal((await get('/api/clients', done.session)).status, 401); // not signed in before the answer
+  assert.equal((await get('/api/auth/me', done.session)).data.step, 'trust');
+  assert.equal((await post('/api/auth/trust', first.session, { trust: true })).status, 401);
+  assert.equal((await post('/api/auth/trust', done.session, { trust: 'oui' })).status, 400);
+  const signedIn = await post('/api/auth/trust', done.session, { trust: false });
+  assert.equal(signedIn.data.step, 'full');
+  assert.equal((await get('/api/clients', signedIn.session)).status, 200);
   assert.equal((await get('/api/clients', first.session)).status, 401); // the token changes at each step
+  assert.equal((await post('/api/auth/trust', done.session, { trust: true })).status, 401); // answered once
+  assert.equal(await TrustedDevice.countDocuments({ userId: user._id }), 0);
 
   const again = await api.login(user.username);
   assert.equal((await post('/api/auth/totp', again.session, { code })).status, 400);
@@ -145,7 +159,7 @@ test('codes de secours : usage unique, renouvelables', async () => {
 test('appareil de confiance : dispense du code, pas du mot de passe, durée réglable et révocable', async () => {
   const { user, session, secret } = await enrolledUser();
   const pending = await api.login(user.username);
-  const trusted = await post('/api/auth/totp', pending.session, { code: codeAt(secret), trustDevice: true });
+  const trusted = await secondFactor(pending.session, { code: codeAt(secret) }, true);
   const device = trusted.session;
   const loginFromDevice = async () => (await api.login(user.username, PASSWORD, { as: device })).data.step;
 
@@ -235,7 +249,7 @@ test('réinitialisation du mot de passe : le second facteur reste demandé', asy
 test('réinitialisation de la 2FA : admin seulement, ferme sessions, appareils et clés', async () => {
   const { user, session, secret } = await enrolledUser();
   const pending = await api.login(user.username);
-  const device = (await post('/api/auth/totp', pending.session, { code: codeAt(secret), trustDevice: true })).session;
+  const device = (await secondFactor(pending.session, { code: codeAt(secret) }, true)).session;
   assert.equal((await post(`/api/users/${user._id}/reset-2fa`, session)).status, 403);
   assert.equal((await post(`/api/users/${user._id}/reset-2fa`, sAdmin)).status, 200);
   assert.equal((await get('/api/clients', device)).status, 401);

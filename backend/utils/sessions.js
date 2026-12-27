@@ -6,7 +6,7 @@ const GlobalSettings = require('../models/GlobalSettings');
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
-const DURATIONS = { full: 12 * 60 * MINUTE, totp: 10 * MINUTE, reset: 15 * MINUTE, enroll: 15 * MINUTE };
+const DURATIONS = { full: 12 * 60 * MINUTE, totp: 10 * MINUTE, trust: 10 * MINUTE, reset: 15 * MINUTE, enroll: 15 * MINUTE };
 
 // Cookies need HTTPS (or localhost). COOKIE_SECURE=false: development over plain HTTP only.
 const secure = process.env.COOKIE_SECURE !== 'false';

@@ -112,7 +112,7 @@ async function complete(req, res, user, action) {
 // Second step: code of the authenticator application, or recovery code
 router.post('/totp', requireSession('totp'), async (req, res) => {
   const user = req.account;
-  const { code, recoveryCode, trustDevice } = req.body || {};
+  const { code, recoveryCode } = req.body || {};
   const key = `totp:${user._id}`;
   const limit = await rateLimit.hit(key, SECOND_FACTOR);
   if (!limit.allowed) {
@@ -125,8 +125,17 @@ router.post('/totp', requireSession('totp'), async (req, res) => {
     return res.status(400).json({ error: 'Code incorrect ou déjà utilisé' });
   }
   await rateLimit.clear(key);
-  if (trustDevice === true) await sessions.trustDevice(req, res, user);
-  return complete(req, res, user, recoveryCode ? 'login.recovery' : 'login.totp');
+  await audit(req, recoveryCode ? 'login.recovery' : 'login.totp', { user });
+  return nextStep(req, res, user, 'trust');
+});
+
+// Last step: the device is only remembered on an explicit answer. Both answers sign in.
+router.post('/trust', requireSession('trust'), async (req, res) => {
+  const { trust } = req.body || {};
+  if (typeof trust !== 'boolean') return res.status(400).json({ error: 'Champs manquants' });
+  if (trust) await sessions.trustDevice(req, res, req.account);
+  await sessions.openSession(req, res, req.account, 'full');
+  res.json({ step: 'full', user: describe(req.account) });
 });
 
 // Passkey: possession of the device and fingerprint or PIN, so both factors at once

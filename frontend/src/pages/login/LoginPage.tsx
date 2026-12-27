@@ -4,9 +4,7 @@ import axios, { type AxiosResponse } from 'axios';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Checkbox from '@mui/material/Checkbox';
 import Divider from '@mui/material/Divider';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import Typography from '@mui/material/Typography';
 import { api, errorMessage } from '../../api/client';
 import type { Session, Step } from '../../api/types';
@@ -22,6 +20,7 @@ const TITLES: Record<Screen, string> = {
   login: 'Connexion',
   totp: 'Code de vérification',
   recovery: 'Code de secours',
+  trust: 'Appareil de confiance',
   reset: 'Nouveau mot de passe',
   enroll: 'Double authentification',
   full: '',
@@ -36,7 +35,6 @@ export default function LoginPage({ session, onSession }: { session: Session; on
   const phone = usePhone();
   const [step, setStep] = useState<Screen>(session.step);
   const [form, setForm] = useState({ username: '', ...EMPTY });
-  const [trustDevice, setTrustDevice] = useState(true);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
@@ -77,8 +75,8 @@ export default function LoginPage({ session, onSession }: { session: Session; on
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (step === 'login') return run(() => api.post('/api/auth/login', { username: form.username, password: form.password }));
-    if (step === 'totp') return run(() => api.post('/api/auth/totp', { code: form.code, trustDevice }));
-    if (step === 'recovery') return run(() => api.post('/api/auth/totp', { recoveryCode: form.recoveryCode, trustDevice }));
+    if (step === 'totp') return run(() => api.post('/api/auth/totp', { code: form.code }));
+    if (step === 'recovery') return run(() => api.post('/api/auth/totp', { recoveryCode: form.recoveryCode }));
     if (form.newPassword.length < MIN_PASSWORD_LENGTH) return setError(`Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`);
     if (form.newPassword !== form.confirm) return setError('Les mots de passe ne correspondent pas.');
     return run(() => api.post('/api/auth/password', { newPassword: form.newPassword }), "Le mot de passe n'a pas été changé.");
@@ -88,6 +86,8 @@ export default function LoginPage({ session, onSession }: { session: Session; on
     const { data: optionsJSON } = await api.post('/api/auth/passkey/options');
     return api.post('/api/auth/passkey', { response: await startAuthentication({ optionsJSON }) });
   });
+
+  const answerTrust = (trust: boolean) => run(() => api.post('/api/auth/trust', { trust }));
 
   const backToLogin = () => {
     api.post('/api/auth/logout').catch(() => {});
@@ -110,6 +110,16 @@ export default function LoginPage({ session, onSession }: { session: Session; on
               <Typography color="textSecondary">Elle est obligatoire pour tous les comptes du salon.</Typography>
               {error && <Alert severity="error">{error}</Alert>}
               {enrolment && <EnrollTotp enrolment={enrolment} onDone={() => run(() => api.get('/api/auth/me'))} />}
+            </>
+          ) : step === 'trust' ? (
+            <>
+              <Typography>Faire confiance à cet appareil pendant {session.trustedDeviceDays} jours ? Le code ne sera plus demandé à la connexion.</Typography>
+              <Typography color="textSecondary" sx={{ fontSize: 15 }}>Répondre Non sur un appareil partagé.</Typography>
+              {error && <Alert severity="error">{error}</Alert>}
+              <Box sx={{ display: 'flex', gap: '12px' }}>
+                <Button sx={wide} onClick={() => answerTrust(false)} disabled={busy}>Non</Button>
+                <Button variant="contained" color="primary" sx={wide} onClick={() => answerTrust(true)} disabled={busy}>Oui</Button>
+              </Box>
             </>
           ) : (
             <Box component="form" onSubmit={submit} sx={{ display: 'contents' }}>
@@ -140,9 +150,6 @@ export default function LoginPage({ session, onSession }: { session: Session; on
                   <Typography color="textSecondary" sx={{ fontSize: 15 }}>Saisir un des codes notés lors de l'activation. Il ne servira qu'une fois.</Typography>
                   <Field key="recovery" label="Code de secours" value={form.recoveryCode} onChange={change('recoveryCode')} required autoFocus inputProps={{ autoComplete: 'off', autoCapitalize: 'characters' }} />
                 </>
-              )}
-              {secondStep && (
-                <FormControlLabel sx={{ minHeight: 44, m: 0 }} control={<Checkbox checked={trustDevice} onChange={(e) => setTrustDevice(e.target.checked)} sx={{ ml: '-9px' }} />} label={`Faire confiance à cet appareil ${session.trustedDeviceDays} jours`} />
               )}
               {step === 'reset' && (
                 <>
