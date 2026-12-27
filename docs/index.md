@@ -7,10 +7,11 @@ sidebar_position: 1
 # Canicoif
 
 Canicoif est une application web de gestion des rendez-vous pour un salon de toilettage :
-agenda, fiches clients et animaux, historique des soins, statistiques. Elle s'utilise sur PC et sur téléphone.
+agenda, fiches clients et animaux, historique des soins, rappels par SMS, statistiques. Elle s'utilise sur PC et sur téléphone.
 
 Les données (clients, animaux, rendez-vous) restent dans une base MongoDB **locale**, hébergée
-avec l'application : rien n'est envoyé à un service externe.
+avec l'application. Seule exception, quand un fournisseur de SMS est branché : le numéro et le texte de chaque rappel lui
+sont transmis (voir [Rappels SMS](./rappels-sms.md#confidentialité-rgpd)).
 
 ![Agenda de la semaine](./img/Canicoif-Accueil.png)
 
@@ -27,7 +28,7 @@ avec l'application : rien n'est envoyé à un service externe.
 
 | Zone | Contenu |
 |---|---|
-| Menu de gauche | **Agenda**, **Clients et animaux**, **Statistiques** (si activées) |
+| Menu de gauche | **Agenda**, **Clients et animaux**, **Rappels SMS**, **Statistiques** (si activées) |
 | Sous le menu | mini-calendrier (un clic affiche la semaine), **animaux récents** (derniers modifiés, un clic ouvre la fiche du client) |
 | En bas à gauche | nom du compte et version (un clic ouvre **Mon compte**), réglages (administrateurs), déconnexion |
 
@@ -35,7 +36,7 @@ avec l'application : rien n'est envoyé à un service externe.
 
 ![Agenda, rendez-vous et fiche client sur téléphone](./img/Canicoif-Telephone.png)
 
-La barre du bas donne l'agenda, la recherche et les statistiques. L'icône de personne, en haut de l'agenda, ouvre
+La barre du bas donne l'agenda, la recherche, les rappels et les statistiques. L'icône de personne, en haut de l'agenda, ouvre
 **Mon compte**, la déconnexion et, pour les administrateurs, les paramètres.
 
 ### Installer l'application
@@ -58,4 +59,5 @@ Un bandeau rouge **VERSION DE TEST** s'affiche en haut d'une instance de test : 
 - [Agenda et rendez-vous](./agenda.md)
 - [Clients et animaux](./clients-animaux.md)
 - [Recherche](./recherche.md)
+- [Rappels SMS](./rappels-sms.md)
 - [Administration](./administration.md) : connexion, double authentification, utilisateurs, paramètres, journal, statistiques

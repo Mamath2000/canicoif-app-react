@@ -1,7 +1,7 @@
 # Canicoif
 
 Application web de gestion des rendez-vous pour salon de toilettage : agenda hebdomadaire,
-fiches clients et animaux, historique des soins, statistiques, sur PC et téléphone. Données dans une base
+fiches clients et animaux, historique des soins, rappels par SMS, statistiques, sur PC et téléphone. Données dans une base
 MongoDB locale.
 
 ![Agenda de la semaine](docs/img/Canicoif-Accueil.png)
@@ -41,10 +41,33 @@ développement distante : `ssh -L 5173:localhost:5173 <serveur>`, puis `http://l
 | `COOKIE_SECURE` | `false` : accepte une connexion en HTTP simple, **pour le développement seulement** |
 | `MONGO_URI` | base MongoDB |
 | `TRUST_PROXY` | adresses des reverse proxies dont `X-Forwarded-For` est accepté (défaut `192.168.100.180`, vide = aucun) |
-| `TEST_BANNER` | `true` : bandeau « VERSION DE TEST » |
+| `TEST_BANNER` | `true` : bandeau « VERSION DE TEST » ; l'app refuse alors de démarrer avec un vrai fournisseur de SMS |
+| `SMS_PROVIDER` | fournisseur des rappels SMS. Seul `log` (défaut) existe : **envois simulés**, rien ne part |
 | `CLIENTS_LIMIT`, `ANIMAUX_LIMIT` | nombre maximal de résultats de recherche |
 
 Les règles métier (jours, semaines, statistiques) sont calculées à l'heure de Paris, quel que soit le fuseau du serveur.
+
+## Rappels SMS
+
+L'envoi automatique est fait par l'app elle-même, chaque minute : une seule instance par base. Pour brancher un
+fournisseur, écrire son pilote dans `backend/sms/providers/` (interface décrite dans `index.js`), puis définir
+`SMS_PROVIDER`.
+
+## Passage de la 3.0 à la 3.1
+
+1. Sauvegarder la base, puis démarrer la 3.1 sur la même base. Rien ne part : envois simulés, envoi automatique désactivé.
+2. Mettre les numéros existants au format international. Sans `--apply`, le script affiche seulement ce qu'il ferait :
+
+   ```bash
+   docker compose exec canicoif node scripts/normalize-phones.js
+   docker compose exec canicoif node scripts/normalize-phones.js --apply
+   ```
+
+3. **Paramètres** : renseigner le téléphone du salon, puis vérifier le message des rappels.
+
+Retour arrière : redémarrer l'image 3.0.x sur la même base. Les numéros au format `+33…` restent lisibles ; en 2.x
+seulement, la recherche par `06…` ne les trouve pas : `node scripts/normalize-phones.js --apply --national`, lancé
+**avant** de quitter la 3.1, les remet au format d'origine.
 
 ## Passage de la 2.2 à la 3.0
 
