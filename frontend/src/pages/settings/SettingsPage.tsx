@@ -5,12 +5,14 @@ import { colors } from '../../app/theme';
 import Page from '../../ui/Page';
 import { usePhone } from '../../ui/usePhone';
 import AuditSection from './AuditSection';
+import RemindersSection from './RemindersSection';
 import SalonSection from './SalonSection';
 import SecuritySection from './SecuritySection';
 import UsersSection from './UsersSection';
 
 const SECTIONS: Record<string, { label: string; Content: ComponentType }> = {
   salon: { label: 'Salon et horaires', Content: SalonSection },
+  rappels: { label: 'Rappels SMS', Content: RemindersSection },
   utilisateurs: { label: 'Utilisateurs', Content: UsersSection },
   securite: { label: 'Sécurité', Content: SecuritySection },
   journal: { label: 'Journal', Content: AuditSection },

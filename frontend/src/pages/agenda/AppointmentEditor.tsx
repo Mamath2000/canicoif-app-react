@@ -20,6 +20,7 @@ import Icon from '../../ui/Icon';
 import Tag from '../../ui/Tag';
 import { usePhone } from '../../ui/usePhone';
 import AnimalPicker from './AnimalPicker';
+import ReminderBlock from '../reminders/ReminderBlock';
 import NewClientDialog from './NewClientDialog';
 
 type AnimalFile = Animal & { client?: Client; appointments?: Appointment[] };
@@ -29,7 +30,8 @@ type Props = {
   // New appointment: animal, or client whose animal must be chosen
   animalId?: string;
   onClose: () => void;
-  onSaved: (day: string) => void;
+  // saved: what is now stored
+  onSaved: (day: string, saved?: Appointment) => void;
   onDirty: (dirty: boolean) => void;
 };
 
@@ -58,8 +60,10 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
   const animal: AnimalWithClient | undefined = file || (animalId && animalId === appointment?.animalId ? appointment.animal : undefined);
   const client = animal?.client;
 
+  const [edited, setEdited] = useState(false);
   const change = (changes: Partial<typeof form>) => {
     setForm((f) => ({ ...f, ...changes }));
+    setEdited(true);
     onDirty(true);
   };
 
@@ -90,7 +94,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
       if (appointment) await api.put(`/api/appointments/${id}`, body);
       else await api.post('/api/appointments', { _id: id, ...body });
       emit('changed');
-      onSaved(form.day);
+      onSaved(form.day, { _id: id, ...body, animal });
     } catch (err) {
       setError(errorMessage(err, "Le rendez-vous n'a pas été enregistré."));
       setSaving(false);
@@ -116,6 +120,8 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
     </>
   );
 
+  // The reminder is about the saved appointment
+  const reminder = appointment && client && animalId === appointment.animalId && !animal?.decede && <ReminderBlock day={slot.day} client={client} edited={edited} />;
   const contact = client && (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
       <Box sx={{ color: colors.muted }}>
@@ -137,7 +143,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
           <Typography variant="h1" sx={{ fontSize: 19 }}>{appointment ? 'Rendez-vous' : 'Nouveau rendez-vous'}</Typography>
         </Box>
       )}
-      <Box sx={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', p: '16px', display: 'flex', flexDirection: 'column', gap: phone ? '14px' : '12px' }}>
+      <Box sx={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', p: '16px', display: 'flex', flexDirection: 'column', gap: phone ? '14px' : '12px', '@media (min-width: 900px) and (max-height: 700px)': { gap: '8px', py: '12px' } }}>
         {!phone && (
           <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
             <Box sx={{ minWidth: 0 }}>
@@ -181,7 +187,8 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
         </Box>
         <FormControlLabel sx={{ m: 0, minHeight: 44 }} control={<Checkbox checked={form.highlight} onChange={(e) => change({ highlight: e.target.checked })} sx={{ ml: '-9px' }} />} label="Mettre en avant" />
         {error && <Alert severity="error">{error}</Alert>}
-        {animalId && !phone && contact && <Box sx={{ borderTop: `1px solid ${colors.line}`, borderBottom: `1px solid ${colors.line}`, py: '12px' }}>{contact}</Box>}
+        {animalId && !phone && (reminder || contact) && <Box sx={{ borderTop: `1px solid ${colors.line}`, borderBottom: `1px solid ${colors.line}`, py: '12px' }}>{reminder || contact}</Box>}
+        {phone && reminder && <Box sx={{ bgcolor: '#fff', border: `1px solid ${colors.line}`, borderRadius: '12px', p: '14px' }}>{reminder}</Box>}
         {animalId && (
           <Box sx={{ borderTop: { xs: `1px solid ${colors.line}`, md: 0 }, pt: { xs: '12px', md: 0 }, display: 'flex', flexDirection: 'column', gap: '6px' }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px', '@media (min-width: 900px) and (max-height: 700px)': { display: 'none' } }}>

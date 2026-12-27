@@ -310,8 +310,9 @@ test('API : envoi, état dans l\'agenda, historique, contrôles, journal', async
   assert.deepEqual((await send({ day, clients: [{ id: String(owner._id) }] })).data.results, [{ id: String(owner._id), ok: true }]);
   assert.match((await send({ day, clients: [{ id: String(owner._id) }] })).data.results[0].error, /déjà envoyé/);
 
-  const [appointment] = (await get(`/api/appointments?start=${day}&end=${day.slice(0, 4) + 1 > 0 ? new Date(Date.parse(day) + 86400_000).toISOString().slice(0, 10) : ''}`)).data;
-  assert.deepEqual([appointment.reminder.status, appointment.reminder.count, appointment.animal.client.smsMode], ['sent', 1, 'demand']);
+  const nextDay = new Date(Date.parse(day) + 86400_000).toISOString().slice(0, 10);
+  const [appointment] = (await get(`/api/appointments?start=${day}&end=${nextDay}`)).data;
+  assert.deepEqual([appointment.reminder, appointment.animal.client.smsMode], ['sent', 'demand']);
   const history = (await get(`/api/reminders/client/${owner._id}`)).data;
   assert.deepEqual([history.length, history[0].day, history[0].status], [1, day, 'sent']);
   const log = await AuditLog.findOne({ action: 'sms.send', username: 'marie' }).lean();

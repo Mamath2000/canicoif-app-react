@@ -5,7 +5,8 @@ import axios, { type AxiosError } from 'axios';
 export const api = axios.create({ headers: { 'X-Requested-With': 'canicoif' } });
 
 const events = new EventTarget();
-export type AppEvent = 'signed-out' | 'changed' | 'message';
+// message: error to show ; done: confirmation that goes away by itself
+export type AppEvent = 'signed-out' | 'changed' | 'message' | 'done';
 export function emit(name: AppEvent, detail?: string) {
   events.dispatchEvent(new CustomEvent(name, { detail }));
 }

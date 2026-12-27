@@ -1,7 +1,9 @@
 export type Step = 'login' | 'totp' | 'reset' | 'enroll' | 'full';
 export type User = { id: string; username: string; role: 'user' | 'admin'; twoFactor: boolean };
 export type Session = { step: Step; user: User | null; passkeys: boolean; trustedDeviceDays: number };
-export type Settings = { showStatsFlag: boolean; require2fa: boolean; trustedDeviceDays: number; salonName: string; salonPhone: string };
+export type Settings = { showStatsFlag: boolean; require2fa: boolean; trustedDeviceDays: number; salonName: string; salonPhone: string } & SmsSettings;
+export type SmsMode = 'auto' | 'demand' | 'never';
+export type SmsSettings = { smsAuto: boolean; smsTime: string; smsMonday: 'friday' | 'sunday'; smsDefaultMode: SmsMode; smsMonthlyCap: number; smsTemplate: string };
 
 export type Client = {
   _id: string;
@@ -13,6 +15,7 @@ export type Client = {
   email?: string;
   commentaire?: string;
   archive?: boolean;
+  smsMode?: SmsMode;
   createdAt?: string;
 };
 
@@ -44,4 +47,21 @@ export type Appointment = {
   tarif?: number | null;
   highlight?: boolean;
   animal?: AnimalWithClient;
+  // State of the SMS reminder of the client for this day
+  reminder?: ReminderState;
 };
+
+// Message already sent for a client and a day. start: hour announced ; count: number of messages
+export type Reminder = { status: 'sending' | 'sent' | 'delivered' | 'failed'; at: string; start: string; count: number; error?: string; simulated: boolean };
+export type ReminderState = Reminder['status'] | 'changed' | 'planned' | 'todo' | 'refused' | 'unreachable' | 'past';
+export type ReminderRow = {
+  client: Pick<Client, '_id' | 'nom' | 'prenom' | 'mobile' | 'tel'>;
+  start: string;
+  appointments: { _id: string; start: string; animal: string }[];
+  phone: 'mobile' | 'missing' | 'landline' | 'foreign' | 'invalid';
+  mode: SmsMode;
+  state: ReminderState;
+  reminder: Reminder | null;
+};
+export type SmsText = { text: string; length: number; parts: number };
+export type RemindersOfDay = { day: string; rows: ReminderRow[]; sendAt: string; auto: boolean; month: { used: number; cap: number }; simulated: boolean; example: SmsText };

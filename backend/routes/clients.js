@@ -6,7 +6,7 @@ const Animal = require('../models/Animal'); // à ajouter en haut
 const { pick, changedFields, CLIENT_FIELDS } = require('../utils/pick');
 const { audit } = require('../utils/audit');
 const { createOnce } = require('../utils/createOnce');
-const { searchRegex, phoneSearchText, compactPhone } = require('../utils/text');
+const { searchRegex, phoneSearchText, phoneRegex, compactPhone } = require('../utils/text');
 const { toE164 } = require('../utils/phone');
 const GlobalSettings = require('../models/GlobalSettings');
 const Reminder = require('../models/Reminder');
@@ -41,7 +41,7 @@ router.get("/", async (req, res) => {
 
   if (req.query.nom) query.nom = searchRegex(req.query.nom);
   if (req.query.tel) {
-    const phone = searchRegex(phoneSearchText(req.query.tel));
+    const phone = phoneRegex(String(req.query.tel)) || searchRegex(phoneSearchText(req.query.tel));
     query.$or = [{ tel: phone }, { mobile: phone }];
   }
 

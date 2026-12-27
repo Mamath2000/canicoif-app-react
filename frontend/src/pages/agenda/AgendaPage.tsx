@@ -84,7 +84,11 @@ export default function AgendaPage() {
       slot={slot}
       animalId={params.get('animal') || undefined}
       onClose={() => guarded(() => close())}
-      onSaved={(savedDay) => close(phone || mondayOf(savedDay) !== monday ? savedDay : day)}
+      onSaved={(savedDay, saved) => {
+        // Shown at once: the appointment may be opened again before the agenda is loaded
+        if (saved) mutate((list) => list.map((a) => (a._id === saved._id ? { ...a, ...saved } : a)));
+        close(phone || mondayOf(savedDay) !== monday ? savedDay : day);
+      }}
       onDirty={setDirty}
     />
   );

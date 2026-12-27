@@ -6,6 +6,7 @@ export const AUDIT_TYPES = {
   client: "Clients",
   animal: "Animaux",
   appointment: "Rendez-vous",
+  sms: "Rappels SMS",
 };
 
 export const AUDIT_ACTIONS: Record<string, string> = {
@@ -38,4 +39,6 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "appointment.create": "Rendez-vous créé",
   "appointment.update": "Rendez-vous modifié",
   "appointment.delete": "Rendez-vous supprimé",
+  "sms.send": "Rappel SMS envoyé",
+  "sms.failure": "Rappel SMS refusé",
 };

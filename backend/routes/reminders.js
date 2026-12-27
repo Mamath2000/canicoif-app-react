@@ -46,7 +46,7 @@ router.post('/preview', isAdmin, async (req, res) => {
   const template = req.body?.template;
   const invalid = templateError(template);
   if (invalid) return res.status(400).json({ error: `Message refusé : ${invalid}` });
-  res.json(exampleMessage({ ...await GlobalSettings.read(), smsTemplate: template }));
+  res.json({ ...exampleMessage({ ...await GlobalSettings.read(), smsTemplate: template }), simulated: getProvider().simulated });
 });
 
 module.exports = router;

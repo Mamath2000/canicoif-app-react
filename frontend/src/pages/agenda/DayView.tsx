@@ -63,7 +63,7 @@ export default function DayView({ day: asked, appointments, loaded, onDay, onSel
         <Typography variant="h1" sx={{ fontSize: 20, mb: '2px' }}>{capitalize(dayName(day))} {dayNumber(day)}{loaded && `, ${count || 'aucun'} rendez-vous`}</Typography>
         {holiday && <Box><Tag tone="warning">Férié : {holiday}</Tag></Box>}
         {list.map((appointment) => {
-          const { animal, comment, highlight } = appointment;
+          const { animal, comment, highlight, reminder } = appointment;
           const from = parisTime(appointment.start);
           const text = [comment, durationText(minutesOf(parisTime(appointment.end)) - minutesOf(from))].filter(Boolean).join(', ');
           const colorsOfCard = highlight
@@ -77,7 +77,11 @@ export default function DayView({ day: asked, appointments, loaded, onDay, onSel
                   <Box component="span" sx={{ fontWeight: 700, fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis' }}>{appointmentLabel(appointment.title, animal)}</Box>
                   {isNotable(animal?.comportement) && <Tag tone={behaviourTone(animal?.comportement)}>{animal?.comportement}</Tag>}
                 </Box>
-                <Box component="span" sx={{ color: highlight ? '#fff' : colors.muted }}>{text}</Box>
+                <Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', color: highlight ? '#fff' : colors.muted }}>
+                  <span>{text}</span>
+                  {(reminder === 'sent' || reminder === 'delivered') && <Tag tone="success" icon="check">Prévenu</Tag>}
+                  {reminder === 'unreachable' && <Tag tone="error">Sans mobile</Tag>}
+                </Box>
               </ButtonBase>
             </Box>
           );

@@ -86,7 +86,7 @@ export default function UsersSection() {
               <Box sx={{ flex: '1 1 220px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
                 <Typography sx={{ fontWeight: 700 }}>{user.username}</Typography>
                 <Tag>{user.role === 'admin' ? 'Admin' : 'Utilisateur'}</Tag>
-                {user.twoFactor ? <Tag tone="success" check>2FA</Tag> : <Tag tone="warning">Sans 2FA</Tag>}
+                {user.twoFactor ? <Tag tone="success" icon="check">2FA</Tag> : <Tag tone="warning">Sans 2FA</Tag>}
                 {user.passkeys > 0 && <Tag>{user.passkeys} {user.passkeys > 1 ? 'clés' : 'clé'}</Tag>}
                 {user.resetFlag && <Tag tone="warning">Réinitialisation en attente</Tag>}
               </Box>

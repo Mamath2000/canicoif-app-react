@@ -31,8 +31,9 @@ test('écrans conformes, sur chaque page', async ({ page, isMobile }) => {
     agenda: `/agenda?date=${day}`,
     'nouveau rendez-vous': `/agenda?date=${day}&rdv=nouveau`,
     recherche: '/clients?q=dupont',
+    rappels: `/rappels?jour=${day}`,
     compte: '/compte',
-    ...Object.fromEntries(['salon', 'utilisateurs', 'securite', 'journal'].map((s) => [`paramètres, ${s}`, `/parametres/${s}`])),
+    ...Object.fromEntries(['salon', 'rappels', 'utilisateurs', 'securite', 'journal'].map((s) => [`paramètres, ${s}`, `/parametres/${s}`])),
   };
   for (const [screen, url] of Object.entries(screens)) {
     await page.goto(url);

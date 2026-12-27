@@ -109,8 +109,8 @@ test('coordonnées sur PC : confirmation avant de quitter, puis enregistrement',
 test('coordonnées sur téléphone : fiche en lecture, modification, appel', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the computer edits in place');
   await createClient(page, 'Girard');
-  await expect(page.getByRole('link', { name: 'Appeler' })).toHaveAttribute('href', 'tel:0639980077');
-  await expect(page.getByRole('link', { name: 'SMS' })).toHaveAttribute('href', 'sms:0639980077');
+  await expect(page.getByRole('link', { name: 'Appeler' })).toHaveAttribute('href', 'tel:+33639980077');
+  await expect(page.getByRole('link', { name: 'SMS' })).toHaveAttribute('href', 'sms:+33639980077');
   await page.getByRole('button', { name: 'Modifier le client' }).click();
   const dialog = page.getByRole('dialog', { name: 'Modifier le client' });
   await dialog.getByLabel('Ville').fill('Vouillé');

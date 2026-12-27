@@ -103,7 +103,7 @@ export default function AccountPage() {
       {(error || loadError) && <Alert severity="error" sx={{ mb: 2 }}>{error || loadError}</Alert>}
       {data && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: 760 }}>
-          <Card title="Double authentification" action={<Tag tone={data.twoFactor.enabled ? 'success' : 'neutral'} check={data.twoFactor.enabled}>{data.twoFactor.enabled ? 'Activée' : 'Non activée'}</Tag>}>
+          <Card title="Double authentification" action={<Tag tone={data.twoFactor.enabled ? 'success' : 'neutral'} icon={data.twoFactor.enabled ? "check" : undefined}>{data.twoFactor.enabled ? 'Activée' : 'Non activée'}</Tag>}>
             {!data.twoFactor.available && <Typography color="textSecondary">Elle n'est pas configurée sur le serveur.</Typography>}
             {data.twoFactor.available && (
               <>

@@ -47,7 +47,8 @@
 .week .top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
 .week .top strong { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .week .icons { display: flex; gap: 4px; color: #8A5200; }
-.week .highlight .icons { color: #fff; }
+.week .icons .sms { display: flex; color: #274B78; }
+.week .highlight .icons, .week .highlight .icons .sms { color: #fff; }
 .week .activity { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .week .behaviour { padding-top: 2px; }
 

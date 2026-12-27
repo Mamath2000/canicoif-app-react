@@ -49,6 +49,8 @@ export function phoneText(phone?: string): string {
   const national = phone.replace(/[\s.\-()/]/g, '').replace(/^(\+33|0033)0?/, '0');
   return /^0\d{9}$/.test(national) ? national.replace(/(\d{2})(?=\d)/g, '$1 ') : phone;
 }
+// Number that can receive an SMS
+export const isMobile = (phone?: string) => /^0[67]\d{8}$/.test(phoneText(phone).replace(/ /g, ''));
 export const phoneLink = (phone: string) => phone.replace(/[^\d+]/g, '');
 
 // "48 €", "52,50 €"

@@ -7,7 +7,8 @@ const { audit } = require('../utils/audit');
 const Reminder = require('../models/Reminder');
 const { reminderId } = require('../models/Reminder');
 const { dayOf, parisDayStart, parisParts } = require('../utils/time');
-const { describeReminder } = require('../sms/reminders');
+const GlobalSettings = require('../models/GlobalSettings');
+const { describeReminder, stateOf } = require('../sms/reminders');
 const { createOnce } = require('../utils/createOnce');
 
 // Error text for dates that the agenda could not show, or null
@@ -46,6 +47,17 @@ router.get('/', async (req, res) => {
     const reminderIdOf = (a) => reminderId(animauxById[a.animalId?.toString()]?.clientId, dayOf(a.start));
     const reminders = await Reminder.find({ _id: { $in: appointments.filter((a) => a.animalId).map(reminderIdOf) } }).lean();
     const reminderById = new Map(reminders.map((r) => [r._id, describeReminder(r)]));
+    // The message announces the first appointment of the client that day
+    const firstStart = new Map();
+    for (const a of appointments) {
+      const id = reminderIdOf(a);
+      if (!animauxById[a.animalId?.toString()]?.decede && !(firstStart.get(id) <= a.start)) firstStart.set(id, a.start);
+    }
+    const settings = await GlobalSettings.read();
+    const now = new Date();
+    const reminderState = (a, { client, decede } = {}) => (client && !decede
+      ? stateOf({ client, start: firstStart.get(reminderIdOf(a)) }, reminderById.get(reminderIdOf(a)), settings, now)
+      : undefined);
 
     // On ajoute le comportement dynamiquement à chaque rendez-vous
     const result = appointments.map(a => {
@@ -53,7 +65,7 @@ router.get('/', async (req, res) => {
       return {
         ...a,
         animal: animal,
-        reminder: reminderById.get(reminderIdOf(a)),
+        reminder: reminderState(a, animal),
         comportement: animal?.comportement || ""
       };
     });

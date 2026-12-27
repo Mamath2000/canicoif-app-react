@@ -14,6 +14,7 @@ import { SessionContext } from './session';
 import Shell from './Shell';
 
 // Rarely opened: loaded on demand
+const RemindersPage = lazy(() => import('../pages/reminders/RemindersPage'));
 const SettingsPage = lazy(() => import('../pages/settings/SettingsPage'));
 const StatsPage = lazy(() => import('../pages/stats/StatsPage'));
 
@@ -60,6 +61,7 @@ export default function App() {
             <Route path="agenda" element={<AgendaPage />} />
             <Route path="clients" element={<ClientsPage />} />
             <Route path="clients/:id" element={<ClientPage />} />
+            <Route path="rappels" element={<RemindersPage />} />
             <Route path="compte" element={<AccountPage />} />
             {value.user.role === 'admin' && <Route path="parametres/:section?" element={<SettingsPage />} />}
             <Route path="*" element={<Navigate to="/agenda" replace />} />

@@ -8,10 +8,10 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import { errorMessage } from '../api/client';
 
-export type Confirmation = { title: string; text: string; confirm: string; failure: string; run: () => Promise<unknown> };
+export type Confirmation = { title: string; text: string; confirm: string; failure: string; run: () => Promise<unknown>; harmless?: boolean };
 
 // Confirmation of an action. Stays open with the error if it fails.
-export default function Confirm({ title, text, confirm, failure, run, onClose }: Confirmation & { onClose: () => void }) {
+export default function Confirm({ title, text, confirm, failure, run, harmless, onClose }: Confirmation & { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const accept = async () => {
@@ -34,7 +34,7 @@ export default function Confirm({ title, text, confirm, failure, run, onClose }:
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Annuler</Button>
-        <Button variant="contained" color="error" onClick={accept} disabled={busy}>{confirm}</Button>
+        <Button variant="contained" color={harmless ? 'primary' : 'error'} onClick={accept} disabled={busy}>{confirm}</Button>
       </DialogActions>
     </Dialog>
   );

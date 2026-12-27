@@ -39,11 +39,11 @@ test('téléphone : enregistré sans séparateurs, retrouvé quelle que soit la 
     as: token, body: { nom: 'Petit', mobile: '06 39 98.01-24', tel: '+33 5 36 49 10 22' },
   });
   assert.equal(status, 201);
-  assert.equal(data.mobile, '0639980124');
+  assert.equal(data.mobile, '+33639980124');
   assert.equal(data.tel, '+33536491022');
-  for (const tel of ['06.39.98', '0639980124', '06 39']) assert.equal((await search('/api/clients', { tel })).length, 1, tel);
+  for (const tel of ['06.39.98', '0639980124', '06 39', '+33 6 39']) assert.equal((await search('/api/clients', { tel })).length, 1, tel);
   const updated = await api.call('PUT', `/api/clients/${data._id}`, { as: token, body: { mobile: '07.00.55.51.20' } });
-  assert.equal(updated.data.mobile, '0700555120');
+  assert.equal(updated.data.mobile, '+33700555120');
 });
 
 test('agenda : la semaine commence et finit à minuit, heure de Paris', async () => {

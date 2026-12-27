@@ -7,6 +7,7 @@ import Box from '@mui/material/Box';
 import type { Appointment } from '../../api/types';
 import { appointmentLabel, behaviourTone, isNotable } from '../../lib/animals';
 import { holidayName } from '../../lib/holidays';
+import { hasReminder } from '../../lib/reminders';
 import { defaultEnd, type Slot } from '../../lib/schedule';
 import { capitalize, dayName, dayNumber, fromCalendarDate, minutesOf, parisDay, parisTime, shortTime, toCalendarDate, toInstant } from '../../lib/time';
 import Icon from '../../ui/Icon';
@@ -45,13 +46,13 @@ function toSlot(start: Date | string, end: Date | string): Slot {
 function EventCard({ event: { appointment, start, end } }: EventProps<CalendarEvent>) {
   const from = shortTime(fromCalendarDate(start).time);
   if (!appointment) return <div className="card"><div className="top"><strong>Nouveau</strong></div><div className="activity">{from} – {shortTime(fromCalendarDate(end).time)}</div></div>;
-  const { animal, comment, title } = appointment;
+  const { animal, comment, title, reminder } = appointment;
   const notable = isNotable(animal?.comportement);
   return (
     <div className="card">
       <div className="top">
         <strong>{appointmentLabel(title, animal)}</strong>
-        <span className="icons">{notable && <Icon name="warning" size={14} label={animal?.comportement} />}</span>
+        <span className="icons">{notable && <Icon name="warning" size={14} label={animal?.comportement} />}{hasReminder(reminder) && <span className="sms"><Icon name="message" size={14} label={reminder === 'planned' ? 'Rappel SMS prévu' : 'Rappel SMS envoyé'} /></span>}</span>
       </div>
       <div className="activity">{from} {comment}</div>
       {notable && <div className="behaviour"><Tag tone={behaviourTone(animal?.comportement)}>{animal?.comportement}</Tag></div>}
@@ -106,7 +107,7 @@ export default function WeekView({ monday, appointments, selectedId, draft, onSe
           ].filter(Boolean).join(' '),
         })}
         dayPropGetter={(date) => ({ className: holidayName(fromCalendarDate(date).day) ? 'holiday-column' : undefined })}
-        tooltipAccessor={({ appointment }) => (appointment ? [appointmentLabel(appointment.title, appointment.animal), appointment.comment].filter(Boolean).join(', ') : '')}
+        tooltipAccessor={({ appointment }) => (appointment ? [appointmentLabel(appointment.title, appointment.animal), appointment.comment, appointment.reminder === 'unreachable' && 'mobile manquant'].filter(Boolean).join(', ') : '')}
         selectable
         onSelectSlot={({ start, end, action }) => {
           const slot = toSlot(start, end);

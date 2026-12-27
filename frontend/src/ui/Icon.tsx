@@ -11,6 +11,7 @@ const PATHS = {
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   plus: 'M12 5v14M5 12h14',
   close: 'M6 6l12 12M18 6L6 18',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   check: 'M5 12.5l4.5 4.5L19 7',
   warning: 'M12 4L2.5 20h19zM12 10v4M12 17v.5',
   edit: 'M4 20h4L19 9l-4-4L4 16z',

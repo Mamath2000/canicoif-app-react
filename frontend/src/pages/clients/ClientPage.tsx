@@ -21,6 +21,7 @@ import AnimalDialog from './AnimalDialog';
 import ClientDialog from './ClientDialog';
 import ContactCard from './ContactCard';
 import History from './History';
+import RemindersCard from './RemindersCard';
 import { sortAnimals, visitsOf, visitSummary, type AnimalFile, type ClientFile } from './visits';
 
 export default function ClientPage() {
@@ -72,6 +73,7 @@ function ClientView({ client, error }: { client: ClientFile; error?: string }) {
       {phone ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: 15 }}>
           <Contact client={client} onBook={onBook} canBook={living.length > 0} />
+          <RemindersCard client={client} />
           <Card sx={{ pb: '4px' }}>
             <Box sx={{ fontWeight: 700, pb: '10px' }}>Animaux</Box>
             {noAnimal}
@@ -92,15 +94,18 @@ function ClientView({ client, error }: { client: ClientFile; error?: string }) {
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: colors.muted, fontSize: 13 }}>{subtitle}{archiveButton}</Box>
         </Box>
       ) : (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <ContactCard client={client} />
-          <Card title="Animaux" action={<Button onClick={() => setAnimalId('new')}><Icon name="plus" />Ajouter un animal</Button>}>
-            {noAnimal}
-            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '12px' }}>
-              {animals.map((animal) => <AnimalCard key={animal._id} animal={animal} onEdit={() => setAnimalId(animal._id)} />)}
-            </Box>
-          </Card>
-          <Card title="Historique">{history}</Card>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '20px' }}>
+          <Box sx={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <ContactCard client={client} />
+            <Card title="Animaux" action={<Button onClick={() => setAnimalId('new')}><Icon name="plus" />Ajouter un animal</Button>}>
+              {noAnimal}
+              <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '12px' }}>
+                {animals.map((animal) => <AnimalCard key={animal._id} animal={animal} onEdit={() => setAnimalId(animal._id)} />)}
+              </Box>
+            </Card>
+            <Card title="Historique">{history}</Card>
+          </Box>
+          <Box sx={{ flex: '1 1 320px', minWidth: 0 }}><RemindersCard client={client} /></Box>
         </Box>
       )}
       <Menu open={Boolean(menu)} anchorEl={menu} onClose={() => setMenu(null)}>

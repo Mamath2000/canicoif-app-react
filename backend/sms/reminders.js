@@ -172,4 +172,4 @@ async function refreshStatuses(now = new Date()) {
   }
 }
 
-module.exports = { clientsOfDay, describeReminder, modeOf, monthUsage, refreshStatuses, remindersOfDay, sendDayOf, sendReminder, sendTimeOf };
+module.exports = { clientsOfDay, stateOf, describeReminder, modeOf, monthUsage, refreshStatuses, remindersOfDay, sendDayOf, sendReminder, sendTimeOf };
