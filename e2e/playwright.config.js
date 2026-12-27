@@ -21,6 +21,7 @@ module.exports = defineConfig({
   },
   projects: [
     { name: 'pc', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'phone', testMatch: 'auth.spec.js', use: { viewport: { width: 390, height: 844 }, hasTouch: true } },
   ],
   webServer: {
     command: 'node server.js',

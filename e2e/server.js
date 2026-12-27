@@ -4,7 +4,8 @@ const path = require('node:path');
 
 const MONGO_URI = process.env.E2E_MONGO_URI || 'mongodb://localhost:27017/canicoif-e2e-test';
 if (!/\/[^/?]+-test(\?|$)/.test(MONGO_URI)) throw new Error('E2E_MONGO_URI: the database name must end with "-test"');
-process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
+process.env.TOTP_ENC_KEY = crypto.randomBytes(32).toString('hex');
+process.env.APP_ORIGIN = `http://localhost:${process.env.E2E_PORT || 4173}`;
 process.env.TRUST_PROXY = '';
 
 const backend = path.join(__dirname, '../backend');

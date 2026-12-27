@@ -1,13 +1,7 @@
 const { test, expect } = require('@playwright/test');
-const { PASSWORD } = require('../seed');
+const { login } = require('../helpers');
 
-test.beforeEach(async ({ page }) => {
-  await page.goto('/');
-  await page.getByLabel("Nom d'utilisateur").fill('marie');
-  await page.getByLabel('Mot de passe').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page.getByText('Pause')).toBeVisible();
-});
+test.beforeEach(({ page }) => login(page));
 
 test('RDV : échec affiché, saisie gardée, puis enregistrement', async ({ page }) => {
   await page.getByText('Pause').click();
