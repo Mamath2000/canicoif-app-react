@@ -1,7 +1,8 @@
 import { createTheme } from '@mui/material/styles';
 
 const TEXT_FONT = "'Figtree Variable', 'Segoe UI', system-ui, sans-serif";
-const TITLE_FONT = `'Bricolage Grotesque Variable', ${TEXT_FONT}`;
+// Same drawing of the letters at every size, as on the mockups
+const TITLE = { fontFamily: `'Bricolage Grotesque Variable', ${TEXT_FONT}`, fontVariationSettings: "'opsz' 14", fontWeight: 600 };
 
 // Colours of the mockups that have no role in the MUI palette
 export const colors = {
@@ -41,8 +42,8 @@ export const theme = createTheme({
     fontSize: 14,
     body1: { fontSize: 14, lineHeight: 1.4 },
     body2: { fontSize: 13, lineHeight: 1.4 },
-    h1: { fontFamily: TITLE_FONT, fontWeight: 600, fontSize: 24, lineHeight: 1.2 },
-    h2: { fontFamily: TITLE_FONT, fontWeight: 600, fontSize: 18, lineHeight: 1.3 },
+    h1: { ...TITLE, fontSize: 24, lineHeight: 1.2 },
+    h2: { ...TITLE, fontSize: 18, lineHeight: 1.3 },
     h3: { fontSize: 14, fontWeight: 700, lineHeight: 1.4 },
     button: { textTransform: 'none', fontWeight: 600, fontSize: 14 },
   },
@@ -54,7 +55,7 @@ export const theme = createTheme({
         a: { color: colors.primary },
       },
     },
-    MuiButtonBase: { defaultProps: { disableRipple: true } },
+    MuiButtonBase: { defaultProps: { disableRipple: true }, styleOverrides: { root: { fontFamily: TEXT_FONT } } },
     MuiButton: {
       defaultProps: { disableElevation: true, variant: 'outlined', color: 'inherit' },
       styleOverrides: {
@@ -78,7 +79,7 @@ export const theme = createTheme({
         multiline: { padding: '11px 12px', '& textarea': { padding: 0, height: 'auto' } },
       },
     },
-    MuiDialogTitle: { styleOverrides: { root: { fontFamily: TITLE_FONT, fontWeight: 600, fontSize: 20, padding: '20px 24px 12px' } } },
+    MuiDialogTitle: { styleOverrides: { root: { ...TITLE, fontSize: 20, padding: '20px 24px 12px' } } },
     MuiDialogActions: { styleOverrides: { root: { padding: '12px 24px 20px' } } },
     MuiTableCell: {
       styleOverrides: {

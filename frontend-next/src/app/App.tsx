@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import { api, emit, errorMessage, listen } from '../api/client';
 import type { Session, Settings } from '../api/types';
 import { useFetch } from '../api/useFetch';
+import AgendaPage from '../pages/agenda/AgendaPage';
 import AccountPage from '../pages/account/AccountPage';
 import LoginPage from '../pages/login/LoginPage';
 import { SessionContext } from './session';
@@ -54,9 +55,10 @@ export default function App() {
         <Routes>
           <Route element={<Shell />}>
             {value.settings.showStatsFlag && <Route path="statistiques" element={<StatsPage />} />}
+            <Route path="agenda" element={<AgendaPage />} />
             <Route path="compte" element={<AccountPage />} />
             {value.user.role === 'admin' && <Route path="parametres/:section?" element={<SettingsPage />} />}
-            <Route path="*" element={<Navigate to="/compte" replace />} />
+            <Route path="*" element={<Navigate to="/agenda" replace />} />
           </Route>
         </Routes>
       </Suspense>

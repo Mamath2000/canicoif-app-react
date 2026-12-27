@@ -30,6 +30,9 @@ export function useFetch<T>(url: string | null, { keep = false, failure = 'DonnÃ
     return () => { stop(); document.removeEventListener('visibilitychange', onVisible); };
   }, [reload]);
 
+  // Shows a change at once, before the server confirms it
+  const mutate = useCallback((update: (data: T) => T) => setState((s) => (s.data === undefined ? s : { ...s, data: update(s.data) })), []);
+
   const current = url && (state.url === url || keep) ? state : {};
-  return { data: current.data, error: current.error, loading: Boolean(url) && state.url !== url, reload };
+  return { data: current.data, error: current.error, loading: Boolean(url) && state.url !== url, reload, mutate };
 }

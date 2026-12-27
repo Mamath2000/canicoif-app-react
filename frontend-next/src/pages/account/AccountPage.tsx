@@ -75,12 +75,12 @@ export default function AccountPage() {
 
   const list = (kind: string, items: Item[], describe: (item: Item) => string) => (
     <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
-      {items.length === 0 && <Typography component="li" color="text.secondary">Aucun</Typography>}
+      {items.length === 0 && <Typography component="li" color="textSecondary">Aucun</Typography>}
       {items.map((item) => (
         <Box component="li" key={item.id} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, py: 1, minHeight: 56, borderTop: `1px solid ${colors.line}` }}>
           <Box sx={{ minWidth: 0 }}>
             <Typography sx={{ fontWeight: 600 }}>{item.name || item.device}</Typography>
-            <Typography variant="body2" color="text.secondary">{describe(item)}</Typography>
+            <Typography variant="body2" color="textSecondary">{describe(item)}</Typography>
           </Box>
           {item.current ? <Tag>Cette session</Tag> : <Button color="error" aria-label={`Retirer ${item.name || item.device}`} onClick={() => remove(kind, item.id)}>Retirer</Button>}
         </Box>
@@ -104,10 +104,10 @@ export default function AccountPage() {
       {data && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: 760 }}>
           <Card title="Double authentification" action={<Tag tone={data.twoFactor.enabled ? 'success' : 'neutral'} check={data.twoFactor.enabled}>{data.twoFactor.enabled ? 'Activée' : 'Non activée'}</Tag>}>
-            {!data.twoFactor.available && <Typography color="text.secondary">Elle n'est pas configurée sur le serveur.</Typography>}
+            {!data.twoFactor.available && <Typography color="textSecondary">Elle n'est pas configurée sur le serveur.</Typography>}
             {data.twoFactor.available && (
               <>
-                <Typography color="text.secondary" sx={{ pb: 2 }}>
+                <Typography color="textSecondary" sx={{ pb: 2 }}>
                   {data.twoFactor.enabled ? `Codes de secours restants : ${data.twoFactor.recoveryCodesLeft}.` : 'Un code du téléphone est demandé en plus du mot de passe.'}
                 </Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -119,7 +119,7 @@ export default function AccountPage() {
             )}
           </Card>
           <Card title="Clés d'accès" action={data.passkeysAvailable && <Button onClick={() => setAction(addPasskey)}>Ajouter une clé</Button>}>
-            <Typography color="text.secondary" sx={{ pb: 1 }}>Connexion par empreinte, visage ou code de l'appareil, sans mot de passe.</Typography>
+            <Typography color="textSecondary" sx={{ pb: 1 }}>Connexion par empreinte, visage ou code de l'appareil, sans mot de passe.</Typography>
             {list('passkeys', data.passkeys, (p) => `Ajoutée le ${since(p.createdAt)}, utilisée : ${since(p.lastUsedAt)}`)}
           </Card>
           <Card title="Appareils de confiance">{list('devices', data.devices, (d) => `Depuis le ${since(d.createdAt)}, utilisé : ${since(d.lastUsedAt)}`)}</Card>

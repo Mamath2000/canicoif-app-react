@@ -4,6 +4,8 @@ import IconButton from '@mui/material/IconButton';
 import { capitalize } from '../lib/time';
 import Icon from '../ui/Icon';
 import Logo from './Logo';
+import MiniCalendar from './MiniCalendar';
+import RecentAnimals from './RecentAnimals';
 import { navigation } from './navigation';
 import { useSession } from './session';
 import { colors } from './theme';
@@ -24,6 +26,8 @@ export default function Sidebar() {
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 'none' }}>
         {navigation(session).map(({ to, label, icon }) => <Box key={to} component={NavLink} to={to} sx={linkStyle}><Icon name={icon} size={19} />{label}</Box>)}
       </Box>
+      <MiniCalendar />
+      <RecentAnimals />
       <Box sx={{ mt: 'auto', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: colors.darkText, fontSize: 13 }}>
         <Box component={Link} to="/compte" aria-label={`Mon compte (${user.username})`} title={import.meta.env.VITE_GIT_REF || undefined} sx={{ color: 'inherit', textDecoration: 'none', minHeight: 44, display: 'flex', alignItems: 'center', minWidth: 0, '&:hover': { color: '#fff' } }}>
           {capitalize(user.username)} · {import.meta.env.VITE_VERSION}

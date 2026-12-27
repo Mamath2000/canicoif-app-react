@@ -107,7 +107,7 @@ export default function LoginPage({ session, onSession }: { session: Session; on
           <Typography variant="h1" sx={{ fontSize: 32 }}>{TITLES[step]}</Typography>
           {step === 'enroll' ? (
             <>
-              <Typography color="text.secondary">Elle est obligatoire pour tous les comptes du salon.</Typography>
+              <Typography color="textSecondary">Elle est obligatoire pour tous les comptes du salon.</Typography>
               {error && <Alert severity="error">{error}</Alert>}
               {enrolment && <EnrollTotp enrolment={enrolment} onDone={() => run(() => api.get('/api/auth/me'))} />}
             </>
@@ -127,7 +127,7 @@ export default function LoginPage({ session, onSession }: { session: Session; on
               )}
               {step === 'totp' && (
                 <>
-                  <Typography color="text.secondary" sx={{ fontSize: 15 }}>Saisir le code à 6 chiffres de l'application d'authentification.</Typography>
+                  <Typography color="textSecondary" sx={{ fontSize: 15 }}>Saisir le code à 6 chiffres de l'application d'authentification.</Typography>
                   <Field
                     key="code" label="Code" value={form.code} onChange={change('code')} required autoFocus placeholder="000 000"
                     inputProps={{ inputMode: 'numeric', autoComplete: 'one-time-code', maxLength: 7 }}
@@ -137,7 +137,7 @@ export default function LoginPage({ session, onSession }: { session: Session; on
               )}
               {step === 'recovery' && (
                 <>
-                  <Typography color="text.secondary" sx={{ fontSize: 15 }}>Saisir un des codes notés lors de l'activation. Il ne servira qu'une fois.</Typography>
+                  <Typography color="textSecondary" sx={{ fontSize: 15 }}>Saisir un des codes notés lors de l'activation. Il ne servira qu'une fois.</Typography>
                   <Field key="recovery" label="Code de secours" value={form.recoveryCode} onChange={change('recoveryCode')} required autoFocus inputProps={{ autoComplete: 'off', autoCapitalize: 'characters' }} />
                 </>
               )}

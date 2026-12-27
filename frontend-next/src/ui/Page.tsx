@@ -26,7 +26,7 @@ export default function Page({ title, subtitle, actions, back, children }: Props
           {phone && back && <IconButton aria-label="Retour" onClick={() => navigate(-1)} sx={{ ml: '-8px' }}><Icon name="left" size={22} /></IconButton>}
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="h1" sx={{ fontSize: phone ? 19 : 24, overflowWrap: 'anywhere' }}>{title}</Typography>
-            {subtitle && <Typography color="text.secondary" sx={{ mt: '4px' }}>{subtitle}</Typography>}
+            {subtitle && <Typography color="textSecondary" sx={{ mt: '4px' }}>{subtitle}</Typography>}
           </Box>
         </Box>
         {actions && <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>{actions}</Box>}

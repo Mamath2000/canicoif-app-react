@@ -31,6 +31,9 @@ export type Animal = {
   decede?: boolean;
 };
 
+export type AnimalWithClient = Animal & { client?: Client };
+export type ClientWithAnimals = Client & { animaux: Animal[] };
+
 export type Appointment = {
   _id: string;
   animalId?: string | null;
@@ -40,4 +43,5 @@ export type Appointment = {
   comment?: string;
   tarif?: number | null;
   highlight?: boolean;
+  animal?: AnimalWithClient;
 };

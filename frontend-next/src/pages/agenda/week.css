@@ -1,0 +1,66 @@
+/* Week of react-big-calendar, with the look of the mockups. The hours share the height available: no fixed
+   height anywhere, so that 8:00 to 19:00 always fits in the window. */
+.week .rbc-time-view { border: 0; height: 100%; background: #fff; }
+.week .rbc-time-view > .rbc-time-content { flex: 1 1 0; min-height: 0; overflow: hidden; border-top: 0; }
+.week .rbc-time-content > .rbc-time-gutter,
+.week .rbc-time-content > .rbc-day-slot { height: 100%; min-height: 0; }
+.week .rbc-time-column { height: 100%; min-height: 0; }
+.week .rbc-timeslot-group { flex: 1 1 0; min-height: 0; border-bottom: 1px solid #E2E2DA; }
+.week .rbc-time-gutter .rbc-timeslot-group { border-bottom: 0; }
+.week .rbc-time-slot { flex: 1 1 0; min-height: 0; border-top: 0; }
+.week .rbc-time-content > * + * > * { border-left: 1px solid #E2E2DA; }
+
+/* No "all day" row */
+.week .rbc-allday-cell { display: none; }
+.week .rbc-time-header { flex: none; margin: 0 !important; border-bottom: 1px solid #CFCFC5; }
+.week .rbc-time-header.rbc-overflowing { border-right: 0; }
+.week .rbc-time-header-content { border-left: 0; }
+.week .rbc-time-header-gutter, .week .rbc-time-gutter { flex: none; width: 46px !important; min-width: 46px !important; max-width: 46px !important; }
+.week .rbc-header { border-bottom: 0; border-left: 1px solid #E2E2DA; padding: 7px 8px; font-size: 14px; overflow: hidden; }
+.week .rbc-header + .rbc-header { border-left: 1px solid #E2E2DA; }
+.week .rbc-header.rbc-today { background: none; }
+.week .rbc-header > * { display: block; width: 100%; padding: 0; font: inherit; color: inherit; text-align: left; }
+.week .day { display: flex; width: 100%; justify-content: space-between; gap: 4px; white-space: nowrap; font-weight: 600; }
+.week .day.today { color: #A8107F; font-weight: 700; }
+.week .count { color: #5F5F55; font-weight: 500; }
+.week .holiday { color: #7A4800; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+
+.week .rbc-label { padding: 1px 6px 0 0; font-size: 12px; line-height: 14px; color: #5F5F55; display: block; text-align: right; }
+.week .rbc-day-slot.rbc-today { background: #FFFBFE; }
+.week .holiday-column { background: #FFF6E9 !important; }
+.week .rbc-current-time-indicator { height: 2px; background: #A8107F; }
+.week .rbc-day-slot .rbc-events-container { margin: 0 3px; border-left: 0 !important; }
+
+.week .rbc-day-slot .rbc-event {
+  container-type: size; box-sizing: border-box; min-height: 0; padding: 0; border: 1px solid #B4C7DF !important; border-radius: 7px;
+  background: #E4ECF6; color: #1F1F18; font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: 0 0 0 1px #fff;
+}
+.week .rbc-day-slot .rbc-event.free { background: #ECECE6; border: 1px dashed #B5B5A8 !important; }
+.week .rbc-day-slot .rbc-event.highlight { background: #A8107F; border-color: #A8107F !important; color: #fff; }
+.week .rbc-day-slot .rbc-event.selected { border: 2px solid #A8107F !important; }
+.week .rbc-day-slot .rbc-event.highlight.selected { border-color: #1F1F18 !important; }
+.week .rbc-day-slot .rbc-event.draft { background: #FBEAF6; border: 2px dashed #A8107F !important; }
+.week .rbc-event-label { display: none; }
+.week .rbc-day-slot .rbc-event-content { height: 100%; line-height: inherit; min-height: 0; word-wrap: normal; }
+.week .rbc-addons-dnd-resizable { height: 100%; }
+.week .card { height: 100%; box-sizing: border-box; padding: 3px 7px; overflow: hidden; }
+.week .top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.week .top strong { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.week .icons { display: flex; gap: 4px; color: #8A5200; }
+.week .highlight .icons { color: #fff; }
+.week .activity { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.week .behaviour { padding-top: 2px; }
+
+/* Short appointments: the name first, then the activity, then the behaviour */
+@container (max-height: 58px) { .week .behaviour { display: none; } }
+@container (max-height: 35px) {
+  .week .card { display: flex; gap: 6px; align-items: center; padding: 0 6px; }
+  .week .card .top { flex: 0 1 auto; min-width: 0; }
+  .week .card .activity { flex: 1 1 0; }
+}
+@container (max-height: 17px) {
+  .week .card { font-size: 10px; line-height: 10px; }
+  .week .top strong { font-size: 10px; line-height: 10px; }
+  .week .icons svg { width: 9px; height: 9px; }
+}
+.week .rbc-slot-selection { background: rgba(168, 16, 127, .25); color: #1F1F18; font-size: 12px; }
