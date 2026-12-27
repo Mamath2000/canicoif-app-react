@@ -1,5 +1,4 @@
 #!/bin/bash
-# filepath: /root/cani-app/start.sh
 
 MODE=${1:-DEV}
 VALID_MODES=("DEV" "PROD")
@@ -12,8 +11,7 @@ fi
 echo "🔧 Mode sélectionné : $MODE"
 
 
-#ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-ROOT_DIR="/root/canicoif-app-react"
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # --- INSTALLATION DES DÉPENDANCES ---
 echo "📦 Installation des dépendances backend..."

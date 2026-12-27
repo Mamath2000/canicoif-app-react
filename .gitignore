@@ -48,6 +48,9 @@ coverage/
 # Secrets du déploiement docker compose
 canicoif.env
 
+# Dumps de la base de production (make db-pull)
+backup/
+
 # Tests de bout en bout
 e2e/test-results/
 e2e/playwright-report/

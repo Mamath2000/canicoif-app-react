@@ -14,3 +14,4 @@ docs
 *.log
 backend/test
 e2e
+backup

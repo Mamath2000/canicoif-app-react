@@ -7,6 +7,6 @@ const backend = process.env.VITE_BACKEND_URL || 'http://localhost:8000';
 export default defineConfig({
   plugins: [react()],
   define: { 'import.meta.env.VITE_VERSION': JSON.stringify(pkg.version) },
-  server: { proxy: { '/api': backend } },
+  server: { host: true, proxy: { '/api': backend } },
   test: { environment: 'node' },
 });

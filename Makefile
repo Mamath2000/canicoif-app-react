@@ -1,5 +1,10 @@
 # Canicoif - Makefile
-.PHONY: help install dev prod admin-pwd docker-build docker-up check setup-env start-mongo stop-mongo clean quick-start
+MONGO_CONTAINER ?= mongodb
+# Production : conteneur "mongo" du CT Proxmox 174 (PROD_SSH = nœud qui héberge le CT)
+PROD_SSH ?= pve2.lo
+PROD_CT ?= 174
+
+.PHONY: db-pull helpinstall dev prod admin-pwd docker-build docker-up check setup-env start-mongo stop-mongo clean quick-start
 
 help:
 	@echo "🐕 Canicoif - Application de gestion de RDV pour Salon de Toilétage"
@@ -16,6 +21,7 @@ help:
 	@echo "  make setup-env      - Créer fichier .env"
 	@echo "  make start-mongo    - Démarrer MongoDB"
 	@echo "  make stop-mongo     - Arrêter MongoDB"
+	@echo "  make db-pull        - Remplacer la base locale par celle de production"
 	@echo ""
 	@echo "🐳 DOCKER:"
 	@echo "  make docker-build   - Construire image Docker"
@@ -73,13 +79,9 @@ check:
 	@echo "📦 Vérification des dépendances système..."
 	@command -v node >/dev/null 2>&1 || { echo "❌ Node.js n'est pas installé"; exit 1; }
 	@command -v npm >/dev/null 2>&1 || { echo "❌ npm n'est pas installé"; exit 1; }
-	@command -v mongod >/dev/null 2>&1 || { echo "❌ MongoDB n'est pas installé"; exit 1; }
-	@command -v mongosh >/dev/null 2>&1 || { echo "❌ mongosh (client MongoDB) n'est pas installé"; exit 1; }
 	@command -v docker >/dev/null 2>&1 || { echo "⚠️ Docker n'est pas installé (optionnel)"; }
 	@echo "✅ Node.js: $$(node --version)"
 	@echo "✅ npm: $$(npm --version)"
-	@echo "✅ MongoDB: $$(mongod --version | head -n1)"
-	@echo "✅ mongosh: $$(mongosh --version)"
 	@if command -v docker >/dev/null 2>&1; then \
 		echo "✅ Docker: $$(docker --version)"; \
 	fi
@@ -96,8 +98,9 @@ check:
 	@echo "✅ Fichier .env présent et valide"
 	
 	@echo "🍃 Vérification de la connexion MongoDB..."
-	@mongosh --eval "db.adminCommand('ping')" --quiet >/dev/null 2>&1 || { \
-		echo "❌ Impossible de se connecter à MongoDB"; \
+	@[ -d backend/node_modules ] || { echo "❌ Dépendances manquantes : make install"; exit 1; }
+	@cd backend && node -e "require('dotenv').config(); require('mongoose').connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 3000 }).then((m) => m.disconnect()).catch((e) => { console.error(e.message); process.exit(1); })" || { \
+		echo "❌ Impossible de se connecter à MongoDB (MONGO_URI de backend/.env)"; \
 		echo "Démarrez MongoDB avec: make start-mongo"; \
 		exit 1; \
 	}
@@ -121,20 +124,31 @@ setup-env:
 	fi
 
 start-mongo:
-	@echo "🚀 Démarrage de MongoDB..."
-	@sudo systemctl start mongod || { 
-		echo "⚠️ Échec du démarrage avec systemctl, tentative manuelle..."; 
-		sudo mongod --dbpath /var/lib/mongodb --logpath /var/log/mongodb/mongod.log --fork || { 
-			echo "❌ Impossible de démarrer MongoDB"; 
-			exit 1; 
-		}; 
-	}
+	@echo "🚀 Démarrage de MongoDB (conteneur $(MONGO_CONTAINER))..."
+	@docker start $(MONGO_CONTAINER) >/dev/null 2>&1 || \
+		docker run -d --name $(MONGO_CONTAINER) -p 27017:27017 -v $(MONGO_CONTAINER)-data:/data/db mongo:8 >/dev/null
 	@echo "✅ MongoDB démarré!"
 
 stop-mongo:
 	@echo "🛑 Arrêt de MongoDB..."
-	@sudo systemctl stop mongod || sudo pkill mongod
+	@docker stop $(MONGO_CONTAINER) >/dev/null
 	@echo "✅ MongoDB arrêté!"
+
+# Le dump est vérifié avant de toucher à la base locale, et reste dans backup/. La double authentification, les clés
+# d'accès et les sessions de la copie sont supprimées : la TOTP_ENC_KEY locale ne déchiffre pas celles de production.
+db-pull:
+	@set -e; umask 077; \
+	db=$$(cd backend && node -e "require('dotenv').config({ quiet: true }); console.log(new URL(process.env.MONGO_URI).pathname.slice(1))"); \
+	[ -n "$$db" ] || { echo "❌ Pas de nom de base dans MONGO_URI"; exit 1; }; \
+	mkdir -p backup; dump=backup/prod-$$(date +%Y%m%d-%H%M%S).archive.gz; \
+	echo "⬇️  Dump de la production (ct-$(PROD_CT) via $(PROD_SSH)) dans $$dump..."; \
+	ssh $(PROD_SSH) "pct exec $(PROD_CT) -- docker exec mongo mongodump --quiet --db canicoif --archive --gzip" > "$$dump"; \
+	gzip -t "$$dump"; \
+	echo "♻️  Remplacement de la base locale $$db..."; \
+	docker exec $(MONGO_CONTAINER) mongosh --quiet "$$db" --eval 'db.dropDatabase()' >/dev/null; \
+	docker exec -i $(MONGO_CONTAINER) mongorestore --quiet --archive --gzip --nsFrom 'canicoif.*' --nsTo "$$db.*" < "$$dump"; \
+	docker exec $(MONGO_CONTAINER) mongosh --quiet "$$db" --eval 'db.users.updateMany({}, { $$unset: { totp: 1, recoveryCodes: 1 } }); ["passkeys", "trusteddevices", "sessions", "webauthnchallenges"].forEach((c) => db[c].deleteMany({}))' >/dev/null; \
+	echo "✅ Base $$db à jour (comptes et mots de passe de production, sans double authentification)"
 
 clean:
 	@echo "🧹 Nettoyage..."
