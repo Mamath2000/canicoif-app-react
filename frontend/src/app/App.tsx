@@ -57,7 +57,7 @@ export default function App() {
       <Suspense>
         <Routes>
           <Route element={<Shell />}>
-            {value.settings.showStatsFlag && <Route path="statistiques" element={<StatsPage />} />}
+            {value.settings.statsAccess && <Route path="statistiques" element={<StatsPage />} />}
             <Route path="agenda" element={<AgendaPage />} />
             <Route path="clients" element={<ClientsPage />} />
             <Route path="clients/:id" element={<ClientPage />} />

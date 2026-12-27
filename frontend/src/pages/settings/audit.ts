@@ -39,6 +39,8 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "appointment.create": "Rendez-vous créé",
   "appointment.update": "Rendez-vous modifié",
   "appointment.delete": "Rendez-vous supprimé",
+  "user.stats-on": "Statistiques affichées",
+  "user.stats-off": "Statistiques masquées",
   "sms.send": "Rappel SMS envoyé",
   "sms.failure": "Rappel SMS refusé",
 };

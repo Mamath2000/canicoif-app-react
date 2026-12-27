@@ -9,9 +9,9 @@ async function check(page, screen) {
   expect.soft(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => `${n.target} ${n.any[0]?.message || ''}`).join(' | ')}`), screen).toEqual([]);
 }
 
-// Controls smaller than 44 px, links inside a text excepted
+// Controls smaller than 44 px, except the links inside a text and the columns of a chart, as wide as the screen allows
 const smallTargets = (page) => page.evaluate(() => [...document.querySelectorAll('button, a, input, select, [role=button]')]
-  .filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: false }) && !e.closest('[aria-hidden=true]') && !e.closest('p'))
+  .filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: false }) && !e.closest('[aria-hidden=true]') && !e.closest('p, [data-chart]'))
   .map((e) => {
     // The frame of a field and the label of a checkbox are part of the target
     const target = e.closest('.MuiOutlinedInput-root') || (e.type === 'checkbox' && e.closest('label')) || e;
@@ -27,7 +27,11 @@ test('écrans conformes, sur chaque page', async ({ page, isMobile }) => {
   await check(page, 'connexion');
   await login(page, 'admin');
   const day = weekDay(1);
+  await page.goto('/parametres/utilisateurs');
+  await page.getByRole('checkbox', { name: 'Statistiques pour admin' }).click();
+  await expect(page.getByRole('link', { name: /^Stat/ })).toBeVisible();
   const screens = {
+    statistiques: '/statistiques',
     agenda: `/agenda?date=${day}`,
     'nouveau rendez-vous': `/agenda?date=${day}&rdv=nouveau`,
     recherche: '/clients?q=dupont',

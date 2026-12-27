@@ -2,25 +2,21 @@ import { useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import Typography from '@mui/material/Typography';
 import { api, emit, errorMessage } from '../../api/client';
 import { useFetch } from '../../api/useFetch';
-import { useSession } from '../../app/session';
 import { colors } from '../../app/theme';
 import Card from '../../ui/Card';
 import Confirm, { type Confirmation } from '../../ui/Confirm';
 import Field from '../../ui/Field';
-import Segmented from '../../ui/Segmented';
 import Tag from '../../ui/Tag';
-import SettingRow from './SettingRow';
-import { useSaveSettings } from './useSaveSettings';
 
-type UserRow = { _id: string; username: string; role: string; resetFlag: boolean; twoFactor: boolean; passkeys: number };
+type UserRow = { _id: string; username: string; role: string; resetFlag: boolean; statsAccess: boolean; twoFactor: boolean; passkeys: number };
 const EMPTY = { username: '', password: '', role: 'user' };
 
 export default function UsersSection() {
-  const { settings } = useSession();
-  const { save, saving, error: settingsError } = useSaveSettings();
   const { data: users, error: loadError } = useFetch<UserRow[]>('/api/users', { failure: "La liste des utilisateurs n'a pas été chargée." });
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
@@ -42,6 +38,15 @@ export default function UsersSection() {
       setError(errorMessage(err, "L'utilisateur n'a pas été créé."));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const allowStats = async ({ _id }: UserRow, allowed: boolean) => {
+    try {
+      await api.post(`/api/users/${_id}/stats-access`, { allowed });
+      emit('changed');
+    } catch (err) {
+      setError(errorMessage(err, "L'accès aux statistiques n'a pas été modifié."));
     }
   };
 
@@ -80,6 +85,7 @@ export default function UsersSection() {
             Code temporaire de {tempCode.username} : <strong>{tempCode.code}</strong>. Valable 24 heures, pour une seule connexion.
           </Alert>
         )}
+        <Typography color="textSecondary" sx={{ pb: '10px' }}>Statistiques : affiche l'entrée du menu, compte par compte.</Typography>
         <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
           {users?.map((user) => (
             <Box component="li" key={user._id} aria-label={user.username} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, py: '10px', borderTop: `1px solid ${colors.line}` }}>
@@ -90,6 +96,10 @@ export default function UsersSection() {
                 {user.passkeys > 0 && <Tag>{user.passkeys} {user.passkeys > 1 ? 'clés' : 'clé'}</Tag>}
                 {user.resetFlag && <Tag tone="warning">Réinitialisation en attente</Tag>}
               </Box>
+              <FormControlLabel
+                sx={{ m: 0, minHeight: 44 }} label="Statistiques"
+                control={<Checkbox checked={user.statsAccess} onChange={(e) => allowStats(user, e.target.checked)} slotProps={{ input: { 'aria-label': `Statistiques pour ${user.username}` } }} />}
+              />
               {(user.twoFactor || user.passkeys > 0) && <Button onClick={() => setConfirmation(resetTwoFactor(user))}>Réinit. 2FA</Button>}
               {user.username !== 'admin' && <Button onClick={() => setConfirmation(resetPassword(user))}>Réinit. mot de passe</Button>}
               {user.username !== 'admin' && <Button color="error" onClick={() => setConfirmation(remove(user))}>Supprimer</Button>}
@@ -104,14 +114,6 @@ export default function UsersSection() {
           <Field label="Rôle" value={form.role} onChange={change('role')} options={[['user', 'Utilisateur'], ['admin', 'Admin']]} />
           <Button type="submit" variant="contained" color="primary" disabled={busy} sx={{ mt: '24px' }}>Créer</Button>
         </Box>
-      </Card>
-      <Card>
-        <Box sx={{ mt: '-16px', mb: '-16px', '& > div': { borderTop: 0 } }}>
-          <SettingRow title="Statistiques" text="Affiche les statistiques dans le menu, pour tous les utilisateurs.">
-            <Segmented label="Statistiques" disabled={saving} value={settings.showStatsFlag ? 'on' : 'off'} options={[['on', 'Affichées'], ['off', 'Masquées']]} onChange={(value) => save({ showStatsFlag: value === 'on' })} />
-          </SettingRow>
-        </Box>
-        {settingsError && <Alert severity="error">{settingsError}</Alert>}
       </Card>
       {confirmation && <Confirm {...confirmation} onClose={() => setConfirmation(undefined)} />}
     </Box>

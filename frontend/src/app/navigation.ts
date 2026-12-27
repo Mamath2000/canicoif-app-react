@@ -9,6 +9,6 @@ export function navigation({ settings }: SignedIn): Entry[] {
     { to: '/clients', label: 'Clients et animaux', short: 'Recherche', icon: 'people', phoneIcon: 'search' },
     { to: '/rappels', label: 'Rappels SMS', short: 'Rappels', icon: 'message' },
   ];
-  if (settings.showStatsFlag) entries.push({ to: '/statistiques', label: 'Statistiques', short: 'Stats', icon: 'stats' });
+  if (settings.statsAccess) entries.push({ to: '/statistiques', label: 'Statistiques', short: 'Stats', icon: 'stats' });
   return entries;
 }

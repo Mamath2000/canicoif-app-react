@@ -11,7 +11,7 @@ async function seed(backend) {
   await model('GlobalSettings').create({ salonPhone: '05 36 49 00 00' }); // announced in the reminders
 
   const passwordHash = await hashPassword(PASSWORD);
-  await User.create([{ username: 'admin', passwordHash, role: 'admin' }, ...['marie', 'julie-pc', 'julie-phone', 'paul-pc', 'paul-phone'].map((username) => ({ username, passwordHash }))]);
+  await User.create([{ username: 'admin', passwordHash, role: 'admin' }, ...['marie', 'julie-pc', 'julie-phone', 'paul-pc', 'paul-phone', 'lea'].map((username) => ({ username, passwordHash }))]);
 
   const [dupont, leroy] = await Client.create([
     { nom: 'Dupont', prenom: 'Serge', mobile: '0639980124', tel: '0536491022', commentaire: 'Préfère le matin',
