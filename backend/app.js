@@ -6,6 +6,11 @@ const path = require('path');
 
 const app = express();
 
+// Adresse du client (limite de tentatives) : X-Forwarded-For n'est lu que s'il vient du reverse proxy.
+// TRUST_PROXY : adresses séparées par des virgules, vide pour ne faire confiance à aucun proxy.
+const trustedProxies = (process.env.TRUST_PROXY ?? '192.168.100.180').split(',').map((ip) => ip.trim()).filter(Boolean);
+app.set('trust proxy', trustedProxies.length ? trustedProxies : false);
+
 // En-têtes de sécurité (CSP, nosniff, frame-ancestors…). Pas de CORS : l'API ne sert que le front de même origine.
 // - upgrade-insecure-requests désactivé : l'app est aussi utilisée en http sur le LAN (192.168.100.174:8000)
 // - HSTS désactivé : le TLS est géré par le reverse proxy (NPM)
@@ -55,6 +60,14 @@ app.use((req, res) => {
   }
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(frontendPath, 'index.html'));
+});
+
+// Erreurs non traitées par les routes : JSON court, détail dans les logs seulement
+app.use((err, req, res, next) => {
+  if (err.name === 'CastError') return res.status(400).json({ error: 'Identifiant invalide' });
+  const status = err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) console.error(err);
+  res.status(status).json({ error: status === 500 ? 'Erreur serveur' : 'Requête invalide' });
 });
 
 module.exports = app;

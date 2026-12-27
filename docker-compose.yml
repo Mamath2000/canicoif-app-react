@@ -21,6 +21,9 @@ services:
       - ANIMAUX_LIMIT=18
       - CLIENTS_LIMIT=18
       - TEST_BANNER=false
+      - TZ=Europe/Paris
+      # Reverse proxy autorisé à transmettre l'adresse du client (limite de tentatives de connexion)
+      - TRUST_PROXY=192.168.100.180
     depends_on:
       - mongo
     # healthcheck : défini dans le Dockerfile (fetch Node, pas de curl dans l'image)

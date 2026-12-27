@@ -3,6 +3,7 @@ const router = express.Router();
 const Appointment = require('../models/Appointment');
 const Animal = require('../models/Animal'); // Assure-toi que c'est bien importé
 const { pick, APPOINTMENT_FIELDS } = require('../utils/pick');
+const { parisDayStart } = require('../utils/time');
 
 
 router.get('/', async (req, res) => {
@@ -10,9 +11,10 @@ router.get('/', async (req, res) => {
     let { start, end } = req.query;
     let query = {};
     if (start && end) {
-      // Ajoute l'heure minuit pour start et minuit du lendemain pour end
-      const startDate = new Date(`${start}T00:00:00.000Z`);
-      const endDate = new Date(`${end}T00:00:00.000Z`);
+      // Jours YYYY-MM-DD, de minuit à minuit à l'heure de Paris (fin exclue)
+      const startDate = parisDayStart(start);
+      const endDate = parisDayStart(end);
+      if (!startDate || !endDate) return res.status(400).json({ error: 'Dates invalides' });
       query.start = { $gte: startDate, $lt: endDate };
     }
 

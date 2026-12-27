@@ -4,6 +4,7 @@ const Animal = require("../models/Animal");
 const Appointment = require("../models/Appointment");
 const Client = require("../models/Client"); // Ajout
 const { pick, ANIMAL_FIELDS } = require("../utils/pick");
+const { searchRegex } = require("../utils/text");
 const ANIMAUX_LIMIT = parseInt(process.env.ANIMAUX_LIMIT, 10) || 15;
 
 
@@ -12,9 +13,9 @@ router.get("/", async (req, res) => {
   try {
     const { nom, espece, race, exclureDecedes, clientId, recents, exclureClientsArchives } = req.query;
     const query = {};
-    if (nom) query.nom = new RegExp(nom, "i");
-    if (espece) query.espece = new RegExp(espece, "i");
-    if (race) query.race = new RegExp(race, "i");
+    if (nom) query.nom = searchRegex(nom);
+    if (espece) query.espece = searchRegex(espece);
+    if (race) query.race = searchRegex(race);
     if (exclureDecedes === "true" || exclureDecedes === true) query.decede = false;
     if (clientId) query.clientId = clientId;
 
@@ -90,7 +91,7 @@ router.put("/:animalId", async (req, res) => {
         return res.status(400).json({ error: "Client inexistant" });
       }
     }
-    const animal = await Animal.findByIdAndUpdate(req.params.animalId, pick(req.body, ANIMAL_FIELDS), { new: true }).populate("clientId", "nom prenom");
+    const animal = await Animal.findByIdAndUpdate(req.params.animalId, pick(req.body, ANIMAL_FIELDS), { returnDocument: 'after' }).populate("clientId", "nom prenom");
     if (!animal) return res.status(404).json({ error: "Animal non trouvé" });
     res.json({ ...animal.toObject(), client: animal.clientId });
   } catch (err) {

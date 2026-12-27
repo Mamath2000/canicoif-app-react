@@ -26,12 +26,15 @@ async function createAdminIfNotExists() {
     console.log('Mot de passe admin généré :', password);
     console.log('Notez-le, il ne sera plus affiché.');
   } else {
-    admin.passwordHash = passwordHash;
-    await admin.save();
+    // Réinitialisation complète : code temporaire éventuel annulé, sessions en cours refusées
+    await User.updateOne({ _id: admin._id }, {
+      $set: { passwordHash, resetFlag: false, tempPasswordHash: null },
+      $inc: { tokenVersion: 1 },
+    });
     console.log('Mot de passe admin réinitialisé :', password);
     console.log('Notez-le, il ne sera plus affiché.');
   }
-  mongoose.disconnect();
+  await mongoose.disconnect();
 }
 
 createAdminIfNotExists();

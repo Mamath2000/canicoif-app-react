@@ -4,6 +4,14 @@ const Client = require('../models/Client');
 const Appointment = require('../models/Appointment'); // ou le nom de ton modèle
 const Animal = require('../models/Animal'); // à ajouter en haut
 const { pick, CLIENT_FIELDS } = require('../utils/pick');
+const { searchRegex, phoneSearchText, compactPhone } = require('../utils/text');
+
+// Champs écrits par l'API, numéros de téléphone sans séparateurs
+function clientFields(body) {
+  const fields = pick(body, CLIENT_FIELDS);
+  for (const key of ['tel', 'mobile']) if (key in fields) fields[key] = compactPhone(fields[key]);
+  return fields;
+}
 
 const CLIENTS_LIMIT = parseInt(process.env.CLIENTS_LIMIT, 10) || 15;
 
@@ -14,7 +22,7 @@ router.get("/", async (req, res) => {
 
   // 1. Si filtre animal, cherche les animaux correspondants et récupère leurs clientId
   if (req.query.animal) {
-    const animaux = await Animal.find({ nom: { $regex: req.query.animal, $options: "i" } }, "clientId").lean();
+    const animaux = await Animal.find({ nom: searchRegex(req.query.animal) }, "clientId").lean();
     clientIdsFromAnimal = animaux.map(a => a.clientId);
     if (clientIdsFromAnimal.length === 0) {
       // Aucun animal trouvé, donc aucun client à retourner
@@ -23,11 +31,11 @@ router.get("/", async (req, res) => {
     query._id = { $in: clientIdsFromAnimal };
   }
 
-  if (req.query.nom) query.nom = { $regex: req.query.nom, $options: "i" };
-  if (req.query.tel) query.$or = [
-    { tel: { $regex: req.query.tel, $options: "i" } },
-    { mobile: { $regex: req.query.tel, $options: "i" } }
-  ];
+  if (req.query.nom) query.nom = searchRegex(req.query.nom);
+  if (req.query.tel) {
+    const phone = searchRegex(phoneSearchText(req.query.tel));
+    query.$or = [{ tel: phone }, { mobile: phone }];
+  }
 
   // Filtrage sur l'archivage (nouvelle logique : exclureArchives comme pour animaux)
   // Si exclureArchives est true (par défaut), on exclut les archivés
@@ -69,7 +77,7 @@ router.get("/", async (req, res) => {
 // Créer un client
 router.post("/", async (req, res) => {
   try {
-    const client = new Client(pick(req.body, CLIENT_FIELDS));
+    const client = new Client(clientFields(req.body));
     await client.save();
     res.status(201).json(client);
   } catch (err) {
@@ -115,7 +123,7 @@ router.get("/:id", async (req, res) => {
 // Modifier un client
 router.put("/:id", async (req, res) => {
   try {
-    const client = await Client.findByIdAndUpdate(req.params.id, pick(req.body, CLIENT_FIELDS), { new: true });
+    const client = await Client.findByIdAndUpdate(req.params.id, clientFields(req.body), { returnDocument: 'after' });
     if (!client) return res.status(404).json({ error: "Client non trouvé" });
     res.json(client);
   } catch (err) {

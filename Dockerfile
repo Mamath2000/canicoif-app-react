@@ -16,7 +16,7 @@ RUN npm ci --omit=dev --no-audit --no-fund
 
 # --- 3. Image d'exécution : backend + front compilé (Express sert aussi le front) ---
 FROM node:24-slim
-ENV NODE_ENV=production PORT=8000
+ENV NODE_ENV=production PORT=8000 TZ=Europe/Paris
 WORKDIR /app/backend
 COPY --from=backend-deps /app/backend/node_modules ./node_modules
 COPY backend ./
