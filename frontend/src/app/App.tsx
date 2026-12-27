@@ -7,6 +7,7 @@ import type { Session, Settings } from '../api/types';
 import { useFetch } from '../api/useFetch';
 import AgendaPage from '../pages/agenda/AgendaPage';
 import AccountPage from '../pages/account/AccountPage';
+import AnimalsPage from '../pages/animals/AnimalsPage';
 import ClientPage from '../pages/clients/ClientPage';
 import ClientsPage from '../pages/clients/ClientsPage';
 import LoginPage from '../pages/login/LoginPage';
@@ -60,6 +61,7 @@ export default function App() {
             {value.settings.statsAccess && <Route path="statistiques" element={<StatsPage />} />}
             <Route path="agenda" element={<AgendaPage />} />
             <Route path="clients" element={<ClientsPage />} />
+            <Route path="animaux" element={<AnimalsPage />} />
             <Route path="clients/:id" element={<ClientPage />} />
             <Route path="rappels" element={<RemindersPage />} />
             <Route path="compte" element={<AccountPage />} />

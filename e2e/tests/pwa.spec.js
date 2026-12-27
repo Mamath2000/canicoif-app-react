@@ -13,7 +13,7 @@ test('manifeste, page sans réseau, aucune donnée gardée sur l\'appareil', asy
 
   // Pages with client data, with the service worker in control
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.goto('/clients?q=dupont');
+  await page.goto('/clients?nom=dupont');
   await page.getByRole('link', { name: /Serge Dupont/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Serge Dupont' })).toBeVisible();
   await page.goto('/agenda');

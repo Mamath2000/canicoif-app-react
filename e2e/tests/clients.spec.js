@@ -4,7 +4,7 @@ const { login } = require('./helpers');
 test.beforeEach(({ page }) => login(page));
 
 const results = (page) => page.getByRole('list', { name: 'Résultats' });
-const search = (page) => page.getByLabel('Client, animal, race ou téléphone');
+const search = (page, label) => page.getByRole('search').getByLabel(label, { exact: true });
 
 async function createClient(page, nom) {
   await page.goto('/clients');
@@ -16,19 +16,31 @@ async function createClient(page, nom) {
   await expect(page.getByRole('heading', { level: 1, name: nom })).toBeVisible();
 }
 
-test('recherche par animal et par téléphone, conservée au retour', async ({ page }) => {
+test('recherche de clients par animal et par téléphone, conservée au retour', async ({ page }) => {
   await page.goto('/clients');
-  await search(page).fill('rex');
+  await search(page, "Nom de l'animal").fill('rex');
   await expect(results(page).getByRole('link')).toHaveCount(1);
-  await expect(page).toHaveURL(/q=rex/);
+  await expect(page).toHaveURL(/animal=rex/);
   await results(page).getByRole('link', { name: /Serge Dupont/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Serge Dupont' })).toBeVisible();
   await page.goBack();
-  await expect(search(page)).toHaveValue('rex');
-  await search(page).fill('06 39 98 11');
+  await expect(search(page, "Nom de l'animal")).toHaveValue('rex');
+  await search(page, "Nom de l'animal").fill('');
+  await search(page, 'Téléphone').fill('06 39 98 11');
   await expect(results(page).getByRole('link')).toHaveText([/Anne Leroy/]);
+});
+
+test("recherche d'animaux : nom, espèce, pictogramme, fiche du maître", async ({ page }) => {
+  await page.goto('/clients');
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Animaux' }).click();
+  await search(page, 'Nom').fill('rex');
+  await expect(results(page).getByRole('link')).toHaveCount(1);
+  await expect(results(page).getByRole('img', { name: 'Chien' })).toBeVisible();
   await page.getByLabel('Espèce').selectOption('Chat');
   await expect(page.getByText('Aucun résultat')).toBeVisible();
+  await page.getByLabel('Espèce').selectOption('Chien');
+  await results(page).getByRole('link', { name: /Rex/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Serge Dupont' })).toBeVisible();
 });
 
 test('nouveau client, animal, rendez-vous depuis la fiche, animal décédé, archivage', async ({ page }) => {
@@ -49,7 +61,7 @@ test('nouveau client, animal, rendez-vous depuis la fiche, animal décédé, arc
   await expect(appointment.getByLabel('Tarif (€)')).toHaveValue('35');
   await appointment.getByRole('button', { name: 'Annuler' }).click();
 
-  await page.goto('/clients?q=plume');
+  await page.goto('/clients?animal=plume');
   await results(page).getByRole('link', { name: /Moreau/ }).click();
   await page.getByRole('button', { name: /Plume/ }).click();
   const edit = page.getByRole('dialog', { name: 'Modifier Plume' });
@@ -61,7 +73,7 @@ test('nouveau client, animal, rendez-vous depuis la fiche, animal décédé, arc
 
   await page.getByRole('button', { name: 'Archiver' }).click();
   await expect(page.getByRole('button', { name: 'Désarchiver' })).toBeVisible();
-  await page.goto('/clients?q=moreau');
+  await page.goto('/clients?nom=moreau');
   await expect(page.getByText('Aucun résultat')).toBeVisible();
   await page.getByLabel('Clients archivés').click(); // its state comes from the address, just after the click
   await expect(page.getByLabel('Clients archivés')).toBeChecked();
@@ -69,7 +81,7 @@ test('nouveau client, animal, rendez-vous depuis la fiche, animal décédé, arc
 });
 
 test('historique : activité et tarif corrigés', async ({ page, isMobile }) => {
-  await page.goto('/clients?q=dupont');
+  await page.goto('/clients?nom=dupont');
   await results(page).getByRole('link', { name: /Dupont/ }).click();
   await (isMobile ? page.getByRole('button', { name: /, Rex/ }) : page.getByRole('button', { name: /Modifier le rendez-vous du/ })).first().click();
   const dialog = page.getByRole('dialog', { name: /^Rex,/ });

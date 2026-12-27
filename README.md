@@ -62,7 +62,8 @@ réglage commun s'applique de nouveau.
 ## Passage de la 3.0 à la 3.1
 
 1. Sauvegarder la base, puis démarrer la 3.1 sur la même base. Rien ne part : envois simulés, envoi automatique désactivé.
-2. Mettre les numéros existants au format international. Sans `--apply`, le script affiche seulement ce qu'il ferait :
+2. Mettre les numéros existants au format international. Sans `--apply`, le script affiche seulement ce qu'il ferait.
+   Un mobile effacé ou remplacé est d'abord recopié dans le commentaire de la fiche (« Ancien mobile : … ») :
 
    ```bash
    docker compose exec canicoif node scripts/normalize-phones.js

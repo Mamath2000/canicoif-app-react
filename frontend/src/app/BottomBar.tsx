@@ -17,7 +17,7 @@ export default function BottomBar() {
         '& a.active': { color: colors.primary },
       }}
     >
-      {entries.map(({ to, short, icon, phoneIcon }) => <NavLink key={to} to={to}><Icon name={phoneIcon || icon} size={22} />{short}</NavLink>)}
+      {entries.map(({ to, short, icon }) => <NavLink key={to} to={to}><Icon name={icon} size={22} />{short}</NavLink>)}
     </Box>
   );
 }

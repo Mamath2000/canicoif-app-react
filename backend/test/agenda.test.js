@@ -51,12 +51,28 @@ test('recherche globale : téléphone, quelle que soit la forme saisie ou enregi
   assert.deepEqual(await names({ q: '05 49' }), ['Léroy']);
 });
 
-test('recherche globale : archivés et décédés exclus par défaut, filtre par espèce, liste complète sans texte', async () => {
+test('recherche globale : archivés et décédés exclus par défaut, liste complète sans texte', async () => {
   assert.deepEqual(await names({}), ['Léroy', 'Martin']);
   assert.deepEqual(await names({ archives: 'true' }), ['Léroy', 'Martin', 'Martinet']);
   assert.deepEqual(await names({ q: 'vieux' }), []);
   assert.deepEqual(await names({ q: 'vieux', decedes: 'true' }), ['Martin']);
-  assert.deepEqual(await names({ espece: 'chat' }), ['Léroy']);
+});
+
+test('recherche de clients : nom, animal et téléphone, cumulables', async () => {
+  assert.deepEqual(await names({ nom: 'anais leroy' }), ['Léroy']);
+  assert.deepEqual(await names({ nom: 'rex' }), []);
+  assert.deepEqual(await names({ animal: 'felix' }), ['Léroy']);
+  assert.deepEqual(await names({ tel: '06 39 98 00 03' }), ['Martin']);
+  assert.deepEqual(await names({ nom: 'martin', animal: 'felix' }), []);
+});
+
+test('recherche d\'animaux : nom, race, espèce, avec leur client', async () => {
+  const animals = async (params) => (await send('GET', `/api/search/animals?${new URLSearchParams(params)}`)).data.animals;
+  const found = async (params) => (await animals(params)).map((a) => a.nom);
+  assert.deepEqual(await found({ nom: 'felix' }), ['Félix']);
+  assert.deepEqual(await found({ race: 'labrador' }), ['Rex']);
+  assert.deepEqual(await found({ espece: 'chat' }), ['Félix']);
+  assert.equal((await animals({ nom: 'rex' }))[0].client.nom, 'Martin');
 });
 
 test('RDV : la fin doit suivre le début, le même jour à Paris', async () => {

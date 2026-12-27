@@ -34,7 +34,8 @@ test('écrans conformes, sur chaque page', async ({ page, isMobile }) => {
     statistiques: '/statistiques',
     agenda: `/agenda?date=${day}`,
     'nouveau rendez-vous': `/agenda?date=${day}&rdv=nouveau`,
-    recherche: '/clients?q=dupont',
+    clients: '/clients?nom=dupont',
+    animaux: '/animaux',
     rappels: `/rappels?jour=${day}`,
     compte: '/compte',
     ...Object.fromEntries(['salon', 'rappels', 'utilisateurs', 'securite', 'journal'].map((s) => [`paramètres, ${s}`, `/parametres/${s}`])),
@@ -45,7 +46,7 @@ test('écrans conformes, sur chaque page', async ({ page, isMobile }) => {
     await check(page, screen);
     if (isMobile) expect.soft(await smallTargets(page), screen).toEqual([]);
   }
-  await page.goto('/clients?q=dupont');
+  await page.goto('/clients?nom=dupont');
   await page.getByRole('link', { name: /Serge Dupont/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Serge Dupont' })).toBeVisible();
   await check(page, 'fiche client');

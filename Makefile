@@ -4,7 +4,10 @@ MONGO_CONTAINER ?= mongodb
 PROD_SSH ?= pve2.lo
 PROD_CT ?= 174
 
-.PHONY: db-pull helpinstall dev prod admin-pwd docker-build docker-up check setup-env start-mongo stop-mongo clean quick-start
+HOMELAB ?= $(HOME)/homelab
+PREPROD_REFRESH = $(HOMELAB)/sites/canicoif/canicoif-app/scripts/preprod-refresh.sh
+
+.PHONY: db-pull preprod-refresh helpinstall dev prod admin-pwd docker-build docker-up check setup-env start-mongo stop-mongo clean quick-start
 
 help:
 	@echo "🐕 Canicoif - Application de gestion de RDV pour Salon de Toilétage"
@@ -22,6 +25,7 @@ help:
 	@echo "  make start-mongo    - Démarrer MongoDB"
 	@echo "  make stop-mongo     - Arrêter MongoDB"
 	@echo "  make db-pull        - Remplacer la base locale par celle de production"
+	@echo "  make preprod-refresh - Remplacer la base de préprod par celle de production"
 	@echo ""
 	@echo "🐳 DOCKER:"
 	@echo "  make docker-build   - Construire image Docker"
@@ -136,19 +140,33 @@ stop-mongo:
 
 # Le dump est vérifié avant de toucher à la base locale, et reste dans backup/. La double authentification, les clés
 # d'accès et les sessions de la copie sont supprimées : la TOTP_ENC_KEY locale ne déchiffre pas celles de production.
+# Les numéros sont d'abord migrés (normalize-phones), puis les contacts neutralisés : mobiles remplacés par
+# DB_PULL_MOBILE (backend/.env), fixes et e-mails supprimés. Si une de ces étapes échoue, la base locale est supprimée.
 db-pull:
 	@set -e; umask 077; \
 	db=$$(cd backend && node -e "require('dotenv').config({ quiet: true }); console.log(new URL(process.env.MONGO_URI).pathname.slice(1))"); \
 	[ -n "$$db" ] || { echo "❌ Pas de nom de base dans MONGO_URI"; exit 1; }; \
-	mkdir -p backup; dump=backup/prod-$$(date +%Y%m%d-%H%M%S).archive.gz; \
+	mobile=$$(cd backend && node -e "require('dotenv').config({ quiet: true }); const p = require('./utils/phone'); const v = process.env.DB_PULL_MOBILE || ''; if (p.phoneKind(v) === 'mobile') console.log(p.toE164(v))"); \
+	[ -n "$$mobile" ] || { echo "❌ DB_PULL_MOBILE absent de backend/.env, ou pas un mobile français (06/07)"; exit 1; }; \
+	mkdir -p backup;dump=backup/prod-$$(date +%Y%m%d-%H%M%S).archive.gz; \
 	echo "⬇️  Dump de la production (ct-$(PROD_CT) via $(PROD_SSH)) dans $$dump..."; \
 	ssh $(PROD_SSH) "pct exec $(PROD_CT) -- docker exec mongo mongodump --quiet --db canicoif --archive --gzip" > "$$dump"; \
 	gzip -t "$$dump"; \
 	echo "♻️  Remplacement de la base locale $$db..."; \
 	docker exec $(MONGO_CONTAINER) mongosh --quiet "$$db" --eval 'db.dropDatabase()' >/dev/null; \
+	trap 'docker exec $(MONGO_CONTAINER) mongosh --quiet "$$db" --eval "db.dropDatabase()" >/dev/null; echo "❌ Échec : base $$db supprimée"' EXIT; \
 	docker exec -i $(MONGO_CONTAINER) mongorestore --quiet --archive --gzip --nsFrom 'canicoif.*' --nsTo "$$db.*" < "$$dump"; \
-	docker exec $(MONGO_CONTAINER) mongosh --quiet "$$db" --eval 'db.users.updateMany({}, { $$unset: { totp: 1, recoveryCodes: 1 } }); ["passkeys", "trusteddevices", "sessions", "webauthnchallenges"].forEach((c) => db[c].deleteMany({}))' >/dev/null; \
-	echo "✅ Base $$db à jour (comptes et mots de passe de production, sans double authentification)"
+	echo "📞 Migration des numéros..."; \
+	(cd backend && node scripts/normalize-phones.js --apply); \
+	echo "🕶️  Neutralisation des contacts des clients..."; \
+	docker exec -e MOBILE="$$mobile" $(MONGO_CONTAINER) mongosh --quiet "$$db" --eval "$$(cat scripts/sanitize-copy.js)" >/dev/null; \
+	trap - EXIT; \
+	echo "✅ Base $$db à jour (comptes et mots de passe de production, sans double authentification, contacts neutralisés)"
+
+# Script du hub homelab (il pilote les CT Proxmox) ; contacts neutralisés comme pour db-pull
+preprod-refresh:
+	@[ -x "$(PREPROD_REFRESH)" ] || { echo "❌ $(PREPROD_REFRESH) introuvable (HOMELAB=<dossier du hub>)"; exit 1; }
+	@APP_SRC="$(CURDIR)" "$(PREPROD_REFRESH)"
 
 clean:
 	@echo "🧹 Nettoyage..."

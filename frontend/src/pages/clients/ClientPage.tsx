@@ -15,6 +15,7 @@ import { monthName, parisDay } from '../../lib/time';
 import Card from '../../ui/Card';
 import Icon, { type IconName } from '../../ui/Icon';
 import Page from '../../ui/Page';
+import SpeciesIcon from '../../ui/SpeciesIcon';
 import Tag from '../../ui/Tag';
 import { usePhone } from '../../ui/usePhone';
 import AnimalDialog from './AnimalDialog';
@@ -79,7 +80,7 @@ function ClientView({ client, error }: { client: ClientFile; error?: string }) {
             {noAnimal}
             {animals.map((animal) => (
               <ButtonBase key={animal._id} onClick={() => setAnimalId(animal._id)} sx={{ width: '100%', display: 'flex', gap: '12px', py: '12px', borderTop: `1px solid ${colors.line}`, textAlign: 'left', font: 'inherit' }}>
-                <Box sx={{ color: animal.decede ? colors.muted : colors.primary, display: 'flex' }}><Icon name="paw" size={22} /></Box>
+                <Box sx={{ color: animal.decede ? colors.muted : colors.primary, display: 'flex' }}><SpeciesIcon species={animal.espece} size={22} /></Box>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Box sx={{ fontWeight: 700 }}>{animal.nom} {animal.decede && <Tag>Décédé</Tag>}</Box>
                   <Box sx={{ color: colors.muted, fontSize: 14 }}>{[describeAnimal({ espece: animal.espece, race: animal.race }), animal.activiteDefault?.toLowerCase()].filter(Boolean).join(', ')}</Box>
@@ -122,7 +123,7 @@ function AnimalCard({ animal, onEdit }: { animal: AnimalFile; onEdit: () => void
     <Box sx={{ border: `1px solid ${colors.line}`, borderRadius: '10px', p: '14px', display: 'flex', flexDirection: 'column', gap: '8px', bgcolor: animal.decede ? colors.page : '#fff' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 17, fontWeight: 700, minWidth: 0, overflowWrap: 'anywhere' }}>
-          <Box sx={{ color: animal.decede ? colors.muted : colors.primary, display: 'flex' }}><Icon name="paw" size={20} /></Box>{animal.nom}
+          <Box sx={{ color: animal.decede ? colors.muted : colors.primary, display: 'flex' }}><SpeciesIcon species={animal.espece} size={20} /></Box>{animal.nom}
         </Box>
         <IconButton aria-label={`Modifier ${animal.nom}`} onClick={onEdit}><Icon name="edit" /></IconButton>
       </Box>

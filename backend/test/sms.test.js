@@ -367,8 +367,10 @@ test('nettoyage des numéros : simulation, écriture, retour au format national'
   assert.equal(cleanUp({ mobile: '+33639980124', tel: '' }), null);
   assert.equal(cleanUp({ mobile: '', tel: '0536490001' }), null);
   assert.deepEqual(cleanUp({ mobile: '06.39.98.01.24' }).set, { mobile: '+33639980124' });
-  assert.deepEqual(cleanUp({ mobile: '6' }).set, { mobile: '' });
-  assert.deepEqual(cleanUp({ mobile: '-', tel: '0639980124' }).set, { mobile: '+33639980124' });
+  assert.deepEqual(cleanUp({ mobile: '6' }).set, { mobile: '', commentaire: 'Ancien mobile : 6' });
+  assert.deepEqual(cleanUp({ mobile: '6', commentaire: 'Mordeur' }).set, { mobile: '', commentaire: 'Mordeur\nAncien mobile : 6' });
+  assert.deepEqual(cleanUp({ mobile: '  ' }).set, { mobile: '' });
+  assert.deepEqual(cleanUp({ mobile: '-', tel: '0639980124' }).set, { mobile: '+33639980124', commentaire: 'Ancien mobile : -' });
   assert.deepEqual(cleanUp({ mobile: '0536490001', tel: '' }).set, { mobile: '', tel: '0536490001' });
   assert.deepEqual(cleanUp({ mobile: '0536490001', tel: '0639980124' }).set, { mobile: '+33639980124', tel: '0536490001' });
   assert.equal(cleanUp({ mobile: '0536490001', tel: '0536490002' }).set, undefined);

@@ -36,7 +36,7 @@ sont transmis (voir [Rappels SMS](./rappels-sms.md#confidentialité-rgpd)).
 
 ![Agenda, rendez-vous et fiche client sur téléphone](./img/Canicoif-Telephone.png)
 
-La barre du bas donne l'agenda, la recherche, les rappels et les statistiques. L'icône de personne, en haut de l'agenda, ouvre
+La barre du bas donne l'agenda, les clients, les animaux, les rappels et les statistiques. L'icône de personne, en haut de l'agenda, ouvre
 **Mon compte**, la déconnexion et, pour les administrateurs, les paramètres.
 
 ### Installer l'application
