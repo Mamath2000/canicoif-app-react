@@ -17,6 +17,7 @@ const CHECKS = {
   trustedDeviceDays: (value) => (Number.isInteger(value) && value >= 1 && value <= 90 ? null : 'entre 1 et 90 jours'),
   salonName: (value) => (typeof value === 'string' && value.trim() && value === value.trim() && value.length <= 40 ? null : 'nom du salon de 1 à 40 caractères'),
   salonPhone: (value) => (typeof value === 'string' && /^(\+?\d[\d .-]{4,18})?$/.test(value) ? null : 'numéro de téléphone du salon invalide'),
+  smsEnabled: isBoolean,
   smsAuto: isBoolean,
   // Nobody wants a reminder at night
   smsTime: (value) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(value) && value >= '08:00' && value <= '20:00' ? null : "heure d'envoi entre 8:00 et 20:00"),

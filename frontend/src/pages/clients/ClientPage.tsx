@@ -23,6 +23,7 @@ import ClientDialog from './ClientDialog';
 import ContactCard from './ContactCard';
 import History from './History';
 import RemindersCard from './RemindersCard';
+import { useSession } from '../../app/session';
 import { sortAnimals, visitsOf, visitSummary, type AnimalFile, type ClientFile } from './visits';
 
 export default function ClientPage() {
@@ -34,6 +35,7 @@ export default function ClientPage() {
 
 function ClientView({ client, error }: { client: ClientFile; error?: string }) {
   const phone = usePhone();
+  const { smsEnabled } = useSession().settings;
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   // Animal open in the dialog ; 'new' for a new one
@@ -74,7 +76,7 @@ function ClientView({ client, error }: { client: ClientFile; error?: string }) {
       {phone ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: 15 }}>
           <Contact client={client} onBook={onBook} canBook={living.length > 0} />
-          <RemindersCard client={client} />
+          {smsEnabled && <RemindersCard client={client} />}
           <Card sx={{ pb: '4px' }}>
             <Box sx={{ fontWeight: 700, pb: '10px' }}>Animaux</Box>
             {noAnimal}
@@ -106,7 +108,7 @@ function ClientView({ client, error }: { client: ClientFile; error?: string }) {
             </Card>
             <Card title="Historique">{history}</Card>
           </Box>
-          <Box sx={{ flex: '1 1 320px', minWidth: 0 }}><RemindersCard client={client} /></Box>
+          {smsEnabled && <Box sx={{ flex: '1 1 320px', minWidth: 0 }}><RemindersCard client={client} /></Box>}
         </Box>
       )}
       <Menu open={Boolean(menu)} anchorEl={menu} onClose={() => setMenu(null)}>

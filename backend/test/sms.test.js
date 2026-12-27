@@ -51,7 +51,7 @@ beforeEach(async () => {
   failure = null;
   statuses = new Map();
   await Promise.all([Client, Animal, Appointment, Reminder, SchedulerState, GlobalSettings].map((m) => m.deleteMany({})));
-  await GlobalSettings.create({ smsAuto: true, salonPhone: '05 36 49 00 00' });
+  await GlobalSettings.create({ smsEnabled: true, smsAuto: true, salonPhone: '05 36 49 00 00' });
 });
 
 // Tuesday 5 January 2027 ; the appointments are on the 6th unless told otherwise
@@ -386,4 +386,16 @@ test('nettoyage des numéros : simulation, écriture, retour au format national'
   assert.deepEqual((await normalizePhones()).report, {});
   await normalizePhones({ apply: true, national: true });
   assert.deepEqual(await mobiles(), ['0639980124', '', undefined]);
+});
+
+test('rappels désactivés : rien ne part, rien n’apparaît dans l’agenda', async () => {
+  await GlobalSettings.updateOne({}, { smsEnabled: false });
+  const { owner } = await booking();
+  await tickAt(at(5, 15, 1));
+  const refused = await api.call('POST', '/api/reminders/send', { as: admin, body: { day: '2027-01-06', clients: [{ id: String(owner._id) }] } });
+  assert.equal(refused.status, 403);
+  assert.equal(sent.length, 0);
+  const week = await api.call('GET', '/api/appointments?start=2027-01-04&end=2027-01-11', { as: admin });
+  assert.equal(week.data.length, 1);
+  assert.equal(week.data[0].reminder, undefined);
 });

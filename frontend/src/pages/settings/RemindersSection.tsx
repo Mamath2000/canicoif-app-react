@@ -55,7 +55,11 @@ export default function RemindersSection() {
 
   return (
     <Card title="Rappels SMS" action={preview && (preview.simulated ? <Tag tone="warning" icon="warning">Envois simulés</Tag> : <Tag tone="success" icon="check">Service connecté</Tag>)}>
-      <Box component="form" onSubmit={(e: FormEvent) => { e.preventDefault(); void save(values); }}>
+      <SettingRow title="Rappels SMS" text="Désactivé : la page Rappels et les rappels de l'agenda et des fiches clients sont masqués, aucun SMS ne part.">
+        <Segmented label="Rappels SMS" value={settings.smsEnabled ? 'on' : 'off'} options={[['on', 'Activé'], ['off', 'Désactivé']]} onChange={(value) => void save({ smsEnabled: value === 'on' })} />
+      </SettingRow>
+      {!settings.smsEnabled && error && <Alert severity="error">{error}</Alert>}
+      {settings.smsEnabled && <Box component="form" onSubmit={(e: FormEvent) => { e.preventDefault(); void save(values); }}>
         <SettingRow title="Envoi automatique" text="Coupe tous les envois automatiques si désactivé. L'envoi à la demande reste possible.">
           <Segmented label="Envoi automatique" value={form.smsAuto ? 'on' : 'off'} options={[['on', 'Activé'], ['off', 'Désactivé']]} onChange={(value) => change({ smsAuto: value === 'on' })} />
         </SettingRow>
@@ -89,7 +93,7 @@ export default function RemindersSection() {
           {error && <Alert severity="error">{error}</Alert>}
           <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}><Button type="submit" variant="contained" color="primary" disabled={saving || unchanged || Boolean(previewError)}>Enregistrer</Button></Box>
         </Box>
-      </Box>
+      </Box>}
     </Card>
   );
 }

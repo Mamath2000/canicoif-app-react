@@ -8,7 +8,7 @@ async function seed(backend) {
   const { hashPassword } = require(path.join(backend, 'utils/password'));
   const { parisParts, parisDate } = require(path.join(backend, 'utils/time'));
   const [User, Client, Animal, Appointment] = ['User', 'Client', 'Animal', 'Appointment'].map(model);
-  await model('GlobalSettings').create({ salonPhone: '05 36 49 00 00' }); // announced in the reminders
+  await model('GlobalSettings').create({ smsEnabled: true, salonPhone: '05 36 49 00 00' }); // announced in the reminders
 
   const passwordHash = await hashPassword(PASSWORD);
   await User.create([{ username: 'admin', passwordHash, role: 'admin' }, ...['marie', 'julie-pc', 'julie-phone', 'paul-pc', 'paul-phone', 'lea'].map((username) => ({ username, passwordHash }))]);

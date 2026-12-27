@@ -28,6 +28,7 @@ router.post('/send', async (req, res) => {
   const valid = Array.isArray(clients) && clients.length > 0 && clients.length <= 100
     && clients.every((c) => mongoose.isValidObjectId(c?.id) && typeof c.id === 'string' && (c.known === undefined || (Number.isInteger(c.known) && c.known >= 0)));
   if (!isDay(day) || !valid) return res.status(400).json({ error: 'Demande invalide' });
+  if (!(await GlobalSettings.read()).smsEnabled) return res.status(403).json({ error: 'Les rappels SMS sont désactivés' });
   const results = [];
   for (const { id, known } of clients) results.push({ id, ...await sendReminder({ clientId: id, day, origin: 'manual', known, req }) });
   res.json({ results });

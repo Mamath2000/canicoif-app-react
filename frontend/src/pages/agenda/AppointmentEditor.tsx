@@ -21,6 +21,7 @@ import Tag from '../../ui/Tag';
 import { usePhone } from '../../ui/usePhone';
 import AnimalPicker from './AnimalPicker';
 import ReminderBlock from '../reminders/ReminderBlock';
+import { useSession } from '../../app/session';
 import NewClientDialog from './NewClientDialog';
 
 type AnimalFile = Animal & { client?: Client; appointments?: Appointment[] };
@@ -39,6 +40,7 @@ const COLUMNS = { display: 'grid', gap: '8px 10px' };
 
 // Creation and change of an appointment: side panel on a computer, whole screen on a phone
 export default function AppointmentEditor({ appointment, slot, animalId: initialAnimalId, onClose, onSaved, onDirty }: Props) {
+  const { settings } = useSession();
   const phone = usePhone();
   const [id] = useState(() => appointment?._id || newId());
   const [animalId, setAnimalId] = useState(appointment ? appointment.animalId || null : initialAnimalId || null);
@@ -121,7 +123,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
   );
 
   // The reminder is about the saved appointment
-  const reminder = appointment && client && animalId === appointment.animalId && !animal?.decede && <ReminderBlock day={slot.day} client={client} edited={edited} />;
+  const reminder = settings.smsEnabled && appointment && client && animalId === appointment.animalId && !animal?.decede && <ReminderBlock day={slot.day} client={client} edited={edited} />;
   const contact = client && (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
       <Box sx={{ color: colors.muted }}>

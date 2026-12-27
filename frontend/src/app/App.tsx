@@ -63,7 +63,7 @@ export default function App() {
             <Route path="clients" element={<ClientsPage />} />
             <Route path="animaux" element={<AnimalsPage />} />
             <Route path="clients/:id" element={<ClientPage />} />
-            <Route path="rappels" element={<RemindersPage />} />
+            {value.settings.smsEnabled && <Route path="rappels" element={<RemindersPage />} />}
             <Route path="compte" element={<AccountPage />} />
             {value.user.role === 'admin' && <Route path="parametres/:section?" element={<SettingsPage />} />}
             <Route path="*" element={<Navigate to="/agenda" replace />} />

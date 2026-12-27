@@ -55,7 +55,7 @@ router.get('/', async (req, res) => {
     }
     const settings = await GlobalSettings.read();
     const now = new Date();
-    const reminderState = (a, { client, decede } = {}) => (client && !decede
+    const reminderState = (a, { client, decede } = {}) => (settings.smsEnabled && client && !decede
       ? stateOf({ client, start: firstStart.get(reminderIdOf(a)) }, reminderById.get(reminderIdOf(a)), settings, now)
       : undefined);
 

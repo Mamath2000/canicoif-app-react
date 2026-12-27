@@ -9,7 +9,8 @@ const GlobalSettingsSchema = new mongoose.Schema({
   // Name and phone number of the shop, for the messages to the clients
   salonName: { type: String },
   salonPhone: { type: String },
-  // SMS reminders
+  // SMS reminders; smsEnabled: the whole feature, hidden and blocked when off
+  smsEnabled: { type: Boolean },
   smsAuto: { type: Boolean },
   smsTime: { type: String },
   smsMonday: { type: String },
@@ -20,7 +21,7 @@ const GlobalSettingsSchema = new mongoose.Schema({
 
 const DEFAULTS = {
   showStatsFlag: false, require2fa: false, trustedDeviceDays: 30, salonName: 'Canicoif', salonPhone: '',
-  smsAuto: false, smsTime: '15:00', smsMonday: 'friday', smsDefaultMode: 'demand', smsMonthlyCap: 150, smsTemplate: DEFAULT_TEMPLATE,
+  smsEnabled: false, smsAuto: false, smsTime: '15:00', smsMonday: 'friday', smsDefaultMode: 'demand', smsMonthlyCap: 150, smsTemplate: DEFAULT_TEMPLATE,
 };
 
 // Settings with the default value of the fields that were never saved

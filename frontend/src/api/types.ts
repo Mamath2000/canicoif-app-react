@@ -4,7 +4,7 @@ export type Session = { step: Step; user: User | null; passkeys: boolean; truste
 // statsAccess: of the signed-in account
 export type Settings = { statsAccess: boolean; require2fa: boolean; trustedDeviceDays: number; salonName: string; salonPhone: string } & SmsSettings;
 export type SmsMode = 'auto' | 'demand' | 'never';
-export type SmsSettings = { smsAuto: boolean; smsTime: string; smsMonday: 'friday' | 'sunday'; smsDefaultMode: SmsMode; smsMonthlyCap: number; smsTemplate: string };
+export type SmsSettings = { smsEnabled: boolean; smsAuto: boolean; smsTime: string; smsMonday: 'friday' | 'sunday'; smsDefaultMode: SmsMode; smsMonthlyCap: number; smsTemplate: string };
 
 export type Client = {
   _id: string;

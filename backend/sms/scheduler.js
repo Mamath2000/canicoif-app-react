@@ -17,6 +17,7 @@ async function tick(now = new Date()) {
   const settings = await GlobalSettings.read();
   const today = dayOf(now);
   const sendTime = atTime(today, settings.smsTime);
+  const auto = settings.smsEnabled && settings.smsAuto;
 
   const before = await SchedulerState.findOneAndUpdate({ _id: 'sms' }, { $set: { heartbeat: now } }, { upsert: true, returnDocument: 'before' }).lean();
   const interrupted = !before?.heartbeat || now - before.heartbeat > MAX_GAP_MS;
@@ -25,10 +26,10 @@ async function tick(now = new Date()) {
   if (interrupted && now >= sendTime && !skipped) {
     skipped = true;
     await SchedulerState.updateOne({ _id: 'sms' }, { $set: { skippedDay: today } });
-    if (settings.smsAuto) console.log(`Rappels automatiques du ${today} non envoyés : arrêt du serveur ou base restaurée`);
+    if (auto) console.log(`Rappels automatiques du ${today} non envoyés : arrêt du serveur ou base restaurée`);
   }
 
-  if (settings.smsAuto && !skipped && now >= sendTime && now - sendTime < WINDOW_MS) await sendBatch(settings, today, sendTime, now);
+  if (auto && !skipped && now >= sendTime && now - sendTime < WINDOW_MS) await sendBatch(settings, today, sendTime, now);
   if (now.getUTCMinutes() % 5 === 0) await refreshStatuses(now);
 }
 
