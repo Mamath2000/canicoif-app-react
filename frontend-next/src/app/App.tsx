@@ -1,0 +1,65 @@
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Navigate, Route, Routes } from 'react-router';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import { api, emit, errorMessage, listen } from '../api/client';
+import type { Session, Settings } from '../api/types';
+import { useFetch } from '../api/useFetch';
+import AccountPage from '../pages/account/AccountPage';
+import LoginPage from '../pages/login/LoginPage';
+import { SessionContext } from './session';
+import Shell from './Shell';
+
+// Rarely opened: loaded on demand
+const SettingsPage = lazy(() => import('../pages/settings/SettingsPage'));
+const StatsPage = lazy(() => import('../pages/stats/StatsPage'));
+
+export default function App() {
+  const [session, setSession] = useState<Session>();
+  const [error, setError] = useState('');
+
+  const load = useCallback(() => {
+    api.get<Session>('/api/auth/me').then(({ data }) => { setSession(data); setError(''); }, (err) => setError(errorMessage(err, 'Canicoif ne répond pas.')));
+  }, []);
+  useEffect(() => {
+    load();
+    return listen('signed-out', load);
+  }, [load]);
+
+  const settings = useFetch<Settings>(session?.user ? '/api/settings' : null, { keep: true });
+  const signOut = useCallback(async () => {
+    try {
+      await api.post('/api/auth/logout');
+      load();
+    } catch (err) {
+      emit('message', errorMessage(err, "La déconnexion n'a pas abouti."));
+    }
+  }, [load]);
+  const value = useMemo(
+    () => (session?.user && settings.data ? { user: session.user, settings: settings.data, trustedDeviceDays: session.trustedDeviceDays, signOut } : null),
+    [session, settings.data, signOut],
+  );
+
+  const failure = error || (session?.user && !settings.data && settings.error);
+  if (failure && !value) {
+    return <Alert severity="error" action={<Button size="small" onClick={() => window.location.reload()}>Réessayer</Button>}>{failure}</Alert>;
+  }
+  if (!session) return null;
+  if (!session.user) return <LoginPage session={session} onSession={setSession} />;
+  if (!value) return null;
+
+  return (
+    <SessionContext value={value}>
+      <Suspense>
+        <Routes>
+          <Route element={<Shell />}>
+            {value.settings.showStatsFlag && <Route path="statistiques" element={<StatsPage />} />}
+            <Route path="compte" element={<AccountPage />} />
+            {value.user.role === 'admin' && <Route path="parametres/:section?" element={<SettingsPage />} />}
+            <Route path="*" element={<Navigate to="/compte" replace />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </SessionContext>
+  );
+}
