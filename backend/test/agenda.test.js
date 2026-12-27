@@ -113,3 +113,17 @@ test("agenda : chaque RDV porte l'animal et le contact du client", async () => {
   assert.equal(rdv.animal.clientId, String(leroy._id));
   assert.equal(rdv.animal.client.mobile, '0639980002');
 });
+
+test('paramètres du salon : valeurs par défaut, contrôle, réservés aux admins', async () => {
+  await User.create({ username: 'patron', passwordHash: await hashPassword(PASSWORD), role: 'admin' });
+  const admin = (await api.login('patron')).session;
+  const save = (body, as = admin) => api.call('POST', '/api/settings', { as, body });
+  assert.equal((await send('GET', '/api/settings')).data.salonName, 'Canicoif');
+  const saved = await save({ salonName: 'Salon de test', salonPhone: '05 36 49 00 01' });
+  assert.deepEqual([saved.data.salonName, saved.data.salonPhone], ['Salon de test', '05 36 49 00 01']);
+  for (const body of [{ salonName: '' }, { salonName: 'x'.repeat(41) }, { salonName: { $ne: 1 } }, { salonPhone: 'abc' }]) {
+    assert.equal((await save(body)).status, 400, JSON.stringify(body));
+  }
+  assert.equal((await save({ salonPhone: '' })).status, 200);
+  assert.equal((await save({ salonName: 'Pirate' }, session)).status, 403);
+});

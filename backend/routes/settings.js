@@ -12,6 +12,8 @@ const isBoolean = (value) => (typeof value === 'boolean' ? null : 'valeur oui/no
 const CHECKS = {
   showStatsFlag: isBoolean,
   trustedDeviceDays: (value) => (Number.isInteger(value) && value >= 1 && value <= 90 ? null : 'entre 1 et 90 jours'),
+  salonName: (value) => (typeof value === 'string' && value.trim() && value === value.trim() && value.length <= 40 ? null : 'nom du salon de 1 à 40 caractères'),
+  salonPhone: (value) => (typeof value === 'string' && /^(\+?\d[\d .-]{4,18})?$/.test(value) ? null : 'numéro de téléphone du salon invalide'),
   require2fa: async (value) => {
     if (typeof value !== 'boolean') return isBoolean(value);
     const missing = value ? await User.find({ 'totp.enabledAt': null }).distinct('username') : [];
