@@ -33,6 +33,7 @@ export default function UserManagement() {
     createUser,
     resetFlag,
     deleteUser,
+    reset2fa,
     error,
     setError,
   } = useUsers();
@@ -63,9 +64,31 @@ export default function UserManagement() {
     }
   }
 
+  function handleReset2fa(user) {
+    setConfirmDialog({
+      open: true,
+      title: 'Réinitialiser la double authentification',
+      text: `${user.username} se reconnectera avec son seul mot de passe. Ses clés d'accès, ses appareils de confiance et ses sessions sont supprimés.`,
+      confirm: 'Réinitialiser',
+      onConfirm: async () => {
+        try {
+          await reset2fa(user._id);
+          await fetchUsers();
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          setConfirmDialog({ open: false, onConfirm: null });
+        }
+      },
+    });
+  }
+
   async function handleDeleteUser(id) {
     setConfirmDialog({
       open: true,
+      title: 'Confirmer la suppression',
+      text: 'Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.',
+      confirm: 'Supprimer',
       onConfirm: async () => {
         try {
           await deleteUser(id);
@@ -121,6 +144,7 @@ export default function UserManagement() {
               <TableCell>Nom</TableCell>
               <TableCell>Rôle</TableCell>
               <TableCell>Réinit. demandée</TableCell>
+              <TableCell>Double auth.</TableCell>
               <TableCell align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
@@ -130,6 +154,7 @@ export default function UserManagement() {
                 <TableCell>{u.username}</TableCell>
                 <TableCell>{u.role}</TableCell>
                 <TableCell>{u.resetFlag ? 'Oui' : 'Non'}</TableCell>
+                <TableCell>{[u.twoFactor ? 'Activée' : 'Non', u.passkeys > 0 && `${u.passkeys} clé(s)`].filter(Boolean).join(', ')}</TableCell>
                 <TableCell align="right">
                   {u.username !== 'admin' && (
                     <Button
@@ -138,6 +163,11 @@ export default function UserManagement() {
                       variant="outlined"
                     >
                       Réinit. mot de passe
+                    </Button>
+                  )}
+                  {(u.twoFactor || u.passkeys > 0) && (
+                    <Button onClick={() => handleReset2fa(u)} size="small" variant="outlined" style={{ marginLeft: 8 }}>
+                      Réinit. 2FA
                     </Button>
                   )}
                   {u.username !== 'admin' && resetInfo[u._id] && (
@@ -173,10 +203,10 @@ export function ConfirmDialog({ confirmDialog, setConfirmDialog }) {
       open={confirmDialog.open}
       onClose={() => setConfirmDialog({ open: false, onConfirm: null })}
     >
-      <DialogTitle>Confirmer la suppression</DialogTitle>
+      <DialogTitle>{confirmDialog.title}</DialogTitle>
       <DialogContent>
         <DialogContentText>
-          Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.
+          {confirmDialog.text}
         </DialogContentText>
       </DialogContent>
       <DialogActions>
@@ -190,7 +220,7 @@ export function ConfirmDialog({ confirmDialog, setConfirmDialog }) {
           color="secondary"
           variant="contained"
         >
-          Supprimer
+          {confirmDialog.confirm}
         </Button>
       </DialogActions>
     </Dialog>

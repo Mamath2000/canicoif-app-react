@@ -12,7 +12,7 @@ const trustedProxies = (process.env.TRUST_PROXY ?? '192.168.100.180').split(',')
 app.set('trust proxy', trustedProxies.length ? trustedProxies : false);
 
 // En-têtes de sécurité (CSP, nosniff, frame-ancestors…). Pas de CORS : l'API ne sert que le front de même origine.
-// - upgrade-insecure-requests désactivé : l'app est aussi utilisée en http sur le LAN (192.168.100.174:8000)
+// - upgrade-insecure-requests désactivé : le développement et les tests se font en http
 // - HSTS désactivé : le TLS est géré par le reverse proxy (NPM)
 // - COOP et Origin-Agent-Cluster désactivés : ignorés en http par le navigateur (avertissements en console), sans apport ici
 app.use(helmet({

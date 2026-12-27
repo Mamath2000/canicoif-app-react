@@ -1,31 +1,18 @@
 import axios from "axios";
 
-// Intercepteur pour ajouter le token JWT à chaque requête API
-const instance = axios.create();
+// Session portée par un cookie HttpOnly : rien n'est stocké par le front.
+// L'en-tête prouve que la requête vient de l'application (protection CSRF, vérifiée par l'API).
+const instance = axios.create({ headers: { "X-Requested-With": "canicoif" } });
 
-instance.interceptors.request.use(
-  config => {
-    const token = localStorage.getItem('jwt_token');
-    if (token && config.url.startsWith('/api/')) {
-      config.headers = config.headers || {};
-      config.headers['Authorization'] = 'Bearer ' + token;
-    }
-    return config;
-  },
-  error => Promise.reject(error)
-);
-
-// Intercepteur pour gérer les erreurs liées au token JWT
+// 401 : session absente, expirée ou révoquée → retour à la connexion
 instance.interceptors.response.use(
-  response => response,
-  error => {
-    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-      // Redirige vers la boîte de dialogue de connexion
-      localStorage.removeItem('jwt_token');
-      window.dispatchEvent(new Event('logout')); // Événement personnalisé pour déclencher la déconnexion
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && !error.config.url.startsWith("/api/auth/")) {
+      window.dispatchEvent(new Event("logout"));
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export default instance;

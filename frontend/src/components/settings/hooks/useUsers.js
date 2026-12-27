@@ -15,9 +15,6 @@ export function useUsers() {
                 setUsers([]);
                 if (response.data && response.data.error) {
                     setError(response.data.error);
-                    if (response.data.error.toLowerCase().includes('token')) {
-                        setTimeout(() => window.location.reload(), 1500);
-                    }
                 } else {
                     setError('Réponse inattendue du serveur');
                 }
@@ -47,6 +44,14 @@ export function useUsers() {
         }
     };
 
+    const reset2fa = async (userId) => {
+        try {
+            await axios.post(`/api/users/${userId}/reset-2fa`);
+        } catch (error) {
+            throw new Error(error.response?.data?.error || 'Erreur lors de la réinitialisation de la double authentification');
+        }
+    };
+
     const deleteUser = async (userId) => {
         try {
             await axios.delete(`/api/users/${userId}`);
@@ -62,6 +67,7 @@ export function useUsers() {
     resetFlag,
     fetchUsers,
     deleteUser,
+    reset2fa,
     error,
     setError,
   };

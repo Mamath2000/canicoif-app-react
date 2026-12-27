@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import AgendaSemaine from "./components/AgendaSemaine";
-import PasswordResetModal from "./components/PasswordResetModal";
 import ClientSearchModal from "./components/ClientSearchModal";
 import AnimalSearchModal from "./components/AnimalSearchModal";
 import Calendar from "react-calendar";
@@ -14,10 +13,12 @@ import AnimalModal from './components/AnimalModal';
 import { getWeekDates } from "./utils/dateUtils";
 import { isTestBannerEnabled, getAppVersion } from "./utils/env";
 import { errorMessage, notifyError } from "./utils/errors";
-import LoginModal from "./components/LoginModal";
+import LoginPage from "./components/auth/LoginPage";
+import axios from "./utils/axios";
 
 // Chargés à l'ouverture seulement (chart.js, gestion des utilisateurs) : bundle initial plus léger
 const StatsDialog = lazy(() => import("./components/StatsDialog"));
+const SecurityDialog = lazy(() => import("./components/security/SecurityDialog"));
 const SettingsDialog = lazy(() => import("./components/SettingsDialog"));
 
 import { useAnimalModal } from "./hooks/useAnimalModal";
@@ -57,11 +58,15 @@ function App() {
   const [showTestBanner, setShowTestBanner] = useState(false);
 
   // Authentification
-  const [token, setToken] = useState(() => localStorage.getItem('jwt_token') || "");
-  const [username, setUsername] = useState(() => localStorage.getItem('jwt_user') || "");
-
-  const [role, setRole] = useState(() => localStorage.getItem('jwt_role') || "user");
-  const [reset, setReset] = useState(false);
+  // session : réponse de /api/auth/me ; undefined tant qu'elle n'est pas connue
+  const [session, setSession] = useState();
+  const user = session?.user;
+  const loadSession = () => axios.get("/api/auth/me").then(
+    ({ data }) => setSession(data),
+    (error) => setLoadError(errorMessage(error, "Canicoif ne répond pas.")),
+  );
+  const [loadError, setLoadError] = useState("");
+  useEffect(() => { loadSession(); }, []);
 
   // Erreurs sans fenêtre ouverte pour les afficher (chargement, glisser-déposer)
   const [globalError, setGlobalError] = useState("");
@@ -70,16 +75,15 @@ function App() {
     window.addEventListener("app-error", showError);
     return () => window.removeEventListener("app-error", showError);
   }, []);
-  const [userId, setUserId] = useState(() => localStorage.getItem('jwt_id') || "");
 
   // Affichage asynchrone de la bannière de test (optionnel)
   useEffect(() => {
-    if (!token || reset) return;
+    if (!user) return;
     (async () => {
       const enabled = await isTestBannerEnabled();
       setShowTestBanner(enabled);
     })();
-  }, [token, reset]);
+  }, [user?.id]);
 
   const {
     getSettings,
@@ -91,6 +95,7 @@ function App() {
   const [showAnimalSearch, setShowAnimalSearch] = useState(false);
 
   const [showStatsDialog, setShowStatsDialog] = useState(false);
+  const [showSecurityDialog, setShowSecurityDialog] = useState(false);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
   
   // Setting ===============================================================
@@ -107,7 +112,7 @@ function App() {
   } = useAppointments();
 
   const refreshApp = async () => {
-    if (token && !reset && selectedDate) {
+    if (user && selectedDate) {
       await Promise.all([fetchAppointments(selectedDate), fetchRecentsAnimaux()]);
     }
   };
@@ -139,24 +144,24 @@ function App() {
   };
 
   // --- Récupération des données ---
-  // Pas d'appel API avec un token de réinitialisation (refusé par le backend)
+  // Pas d'appel API avant la fin de la connexion (refusé par le backend)
   useEffect(() => {
-    if (token && !reset) fetchSettings();
-  }, [token, reset]);
+    if (user) fetchSettings();
+  }, [user?.id]);
 
   // Changement de semaine : seulement les RDV (fetchAppointments calcule la semaine de la date)
   useEffect(() => {
-    if (token && !reset && selectedDate) {
+    if (user && selectedDate) {
       fetchAppointments(selectedDate).catch((error) => notifyError(errorMessage(error, "L'agenda n'a pas été chargé.")));
     }
-  }, [selectedDate, token, reset]);
+  }, [selectedDate, user?.id]);
 
   // Animaux récents : à la connexion, puis après chaque enregistrement (refreshApp)
   useEffect(() => {
-    if (token && !reset) {
+    if (user) {
       fetchRecentsAnimaux().catch((error) => notifyError(errorMessage(error, "Les animaux récents n'ont pas été chargés.")));
     }
-  }, [token, reset]);
+  }, [user?.id]);
 
   const handleMiniCalendarChange = (date) => {
     if (!selectedDate || date.getTime() !== selectedDate.getTime()) {
@@ -169,46 +174,27 @@ function App() {
     setShowSettingsDialog(false);
   }
 
-  // --- Gestion login/logout ---
-  const handleLogin = (jwt, user, userRole, resetFlag, id) => {
-    setToken(jwt);
-    setUsername(user);
-    setRole(userRole);
-    setReset(!!resetFlag);
-    setUserId(id);
-    localStorage.setItem('jwt_token', jwt);
-    localStorage.setItem('jwt_user', user);
-    localStorage.setItem('jwt_role', userRole);
-    localStorage.setItem('jwt_id', id);
-  };
-
-  // Vide la session (état + localStorage) ; utilisée par la déconnexion et par l'événement "logout"
-  // émis par l'intercepteur axios sur un 401/403
-  const clearSession = () => {
-    setToken("");
-    setUsername("");
-    setRole("user");
-    setReset(false);
-    setUserId("");
-    ['jwt_token', 'jwt_user', 'jwt_role', 'jwt_id'].forEach((key) => localStorage.removeItem(key));
-  };
-
-  const handleLogout = () => {
-    clearSession();
-    window.location.reload();
+  // --- Déconnexion : demandée, ou session fermée par le serveur (événement "logout" émis sur un 401) ---
+  const handleLogout = async () => {
+    try {
+      await axios.post("/api/auth/logout");
+      window.location.reload();
+    } catch (error) {
+      notifyError(errorMessage(error, "La déconnexion n'a pas abouti."));
+    }
   };
 
   useEffect(() => {
-    window.addEventListener("logout", clearSession);
-    return () => window.removeEventListener("logout", clearSession);
+    window.addEventListener("logout", loadSession);
+    return () => window.removeEventListener("logout", loadSession);
   }, []);
 
   // --- Render principal ---
   let content;
-  if (!token) {
-    content = <LoginModal open={true} onLogin={handleLogin} />;
-  } else if (reset) {
-    content = <PasswordResetModal open={true} userId={userId} onReset={() => setReset(false)} onLogout={handleLogout} skipTempPassword />;
+  if (!session) {
+    content = loadError && <Alert severity="error" action={<Button onClick={() => window.location.reload()}>Réessayer</Button>}>{loadError}</Alert>;
+  } else if (!user) {
+    content = <LoginPage session={session} onSession={(data) => setSession((s) => ({ ...s, ...data }))} />;
   } else {
     content = (
       <>
@@ -243,14 +229,15 @@ function App() {
             {gitRef && (
               <span style={{ fontWeight: 400, fontSize: 13, marginLeft: 8, opacity: 0.7 }}>#{gitRef}</span>
             )}
-            {username && (
+            {user.username && (
               <span style={{ fontWeight: 400, fontSize: 13, marginLeft: 16, opacity: 0.8 }}>
-                {username}
+                {user.username}
                 <span style={{ cursor: 'pointer', marginLeft: 10, color: '#fff', fontWeight: 700 }} title="Déconnexion" onClick={handleLogout}>
                   ⎋
                 </span>
               </span>
             )}
+            <Button size="small" variant="outlined" color="inherit" onClick={() => setShowSecurityDialog(true)}>Sécurité</Button>
             {/* Bouton statistiques pour tous */}
             {showStatsFlag && (
               <Button
@@ -263,7 +250,7 @@ function App() {
               </Button>
             )}
             {/* Bouton gestion users pour admin */}
-            {role === 'admin' && (
+            {user.role === 'admin' && (
               <Button
                 variant="contained"
                 size="small"
@@ -283,7 +270,8 @@ function App() {
               onClose={() => setShowStatsDialog(false)}
             />
           )}
-          {showSettingsDialog && role === 'admin' && (
+          {showSecurityDialog && <SecurityDialog onClose={() => setShowSecurityDialog(false)} />}
+          {showSettingsDialog && user.role === 'admin' && (
             <SettingsDialog
               open
               onClose={handleCloseSettingsDialog}
@@ -459,7 +447,7 @@ function App() {
   return (
     <ErrorBoundary>
       {content}
-      <Snackbar open={!!globalError && !!token} onClose={(_, reason) => reason !== "clickaway" && setGlobalError("")}>
+      <Snackbar open={!!globalError && !!user} onClose={(_, reason) => reason !== "clickaway" && setGlobalError("")}>
         <Alert severity="error" variant="filled" onClose={() => setGlobalError("")}>{globalError}</Alert>
       </Snackbar>
     </ErrorBoundary>
