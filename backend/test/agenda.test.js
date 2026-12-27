@@ -75,6 +75,21 @@ test('recherche d\'animaux : nom, race, espèce, avec leur client', async () => 
   assert.equal((await animals({ nom: 'rex' }))[0].client.nom, 'Martin');
 });
 
+test('recherche d\'animaux : les noms commençant par la saisie en premier', async () => {
+  const owner = async (nom) => (await Client.create({ nom }))._id;
+  const [first, last] = [await owner('Aubert'), await owner('Zola')];
+  for (const [nom, clientId] of [['Erios', first], ['Griotte', first], ['Rio', last], ['Rïo', last]]) await Animal.create({ nom, espece: 'Chien', clientId });
+  const { data } = await send('GET', '/api/search/animals?nom=rio');
+  assert.deepEqual(data.animals.map((a) => a.nom).sort().slice(0, 4), ['Erios', 'Griotte', 'Rio', 'Rïo']);
+  assert.deepEqual(data.animals.slice(0, 2).map((a) => a.client.nom), ['Zola', 'Zola']);
+  assert.deepEqual(data.animals.slice(2).map((a) => a.nom), ['Erios', 'Griotte']);
+  assert.deepEqual(await names({ q: 'rio' }), ['Zola', 'Aubert']);
+  assert.deepEqual(await names({ animal: 'rio' }), ['Zola', 'Aubert']);
+  await owner('Azola');
+  assert.deepEqual(await names({ nom: 'zol' }), ['Zola', 'Azola']);
+  assert.deepEqual(await names({ q: 'zol' }), ['Zola', 'Azola']);
+});
+
 test('RDV : la fin doit suivre le début, le même jour à Paris', async () => {
   const bad = [
     ['2027-01-05T10:00:00Z', '2027-01-05T10:00:00Z'], ['2027-01-05T10:00:00Z', '2027-01-05T09:00:00Z'],

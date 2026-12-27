@@ -14,11 +14,11 @@ import { addDays, capitalize, dayName, dayNumber, durationText, minutesOf, monda
 import Icon from '../../ui/Icon';
 import Tag from '../../ui/Tag';
 
-type Props = { day: string; appointments: Appointment[]; loaded: boolean; onDay: (day: string) => void; onSelect: (appointment: Appointment) => void; onCreate: () => void };
+type Props = { day: string; appointments: Appointment[]; loaded: boolean; onDay: (day: string) => void; onSelect: (appointment: Appointment) => void; onCreate: () => void; onSummary: () => void };
 const onDark = { color: '#fff' };
 
 // One day on a phone. At the week-end: the following Monday.
-export default function DayView({ day: asked, appointments, loaded, onDay, onSelect, onCreate }: Props) {
+export default function DayView({ day: asked, appointments, loaded, onDay, onSelect, onCreate, onSummary }: Props) {
   const day = openDay(asked);
   const monday = mondayOf(day);
   const list = appointments.filter((a) => parisDay(a.start) === day).sort((a, b) => a.start.localeCompare(b.start));
@@ -38,6 +38,7 @@ export default function DayView({ day: asked, appointments, loaded, onDay, onSel
                 sx={{ position: 'absolute', inset: 0, opacity: 0, width: '100%', '&::-webkit-calendar-picker-indicator': { position: 'absolute', inset: 0, width: '100%', height: '100%' } }}
               />
             </Box>
+            <IconButton aria-label="Résumé de la journée" onClick={onSummary} sx={onDark}><Icon name="list" size={22} /></IconButton>
             <IconButton component={Link} to="/compte" aria-label="Mon compte" sx={{ ...onDark, mr: '-10px' }}><Icon name="user" size={22} /></IconButton>
           </Box>
         </Box>

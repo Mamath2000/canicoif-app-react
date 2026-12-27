@@ -6,12 +6,13 @@ import { api, emit, errorMessage } from '../../api/client';
 import type { Appointment } from '../../api/types';
 import { useFetch } from '../../api/useFetch';
 import { colors } from '../../app/theme';
-import { defaultEnd, suggestedSlot, type Slot } from '../../lib/schedule';
+import { defaultEnd, openDay, suggestedSlot, type Slot } from '../../lib/schedule';
 import { addDays, isDay, mondayOf, parisDay, parisTime, toInstant } from '../../lib/time';
 import LeaveGuard, { DiscardConfirm } from '../../ui/LeaveGuard';
 import { usePhone } from '../../ui/usePhone';
 import AgendaHeader from './AgendaHeader';
 import AppointmentEditor from './AppointmentEditor';
+import DaySummaryDialog from './DaySummaryDialog';
 import DayView from './DayView';
 import WeekView from './WeekView';
 
@@ -31,6 +32,7 @@ export default function AgendaPage() {
   const monday = mondayOf(day);
   const { data, error, reload, mutate } = useFetch<Appointment[]>(`/api/appointments?start=${monday}&end=${addDays(monday, 5)}`, { failure: "L'agenda n'a pas été chargé." });
   const appointments = data || NO_APPOINTMENT;
+  const [summary, setSummary] = useState(false);
 
   // Appointment open in the panel: stays open when another week is shown
   const [opened, setOpened] = useState<Appointment>();
@@ -99,12 +101,12 @@ export default function AgendaPage() {
       {phone ? (
         <>
           {failure}
-          <DayView day={day} appointments={appointments} loaded={Boolean(data)} onDay={showDay} onSelect={open} onCreate={() => create()} />
+          <DayView day={day} appointments={appointments} loaded={Boolean(data)} onDay={showDay} onSelect={open} onCreate={() => create()} onSummary={() => setSummary(true)} />
           {editor && <Box role="dialog" aria-label="Rendez-vous" sx={{ position: 'fixed', inset: 0, zIndex: 1100, bgcolor: colors.page }}>{editor}</Box>}
         </>
       ) : (
         <>
-          <AgendaHeader day={day} onDay={showDay} onCreate={() => create()} />
+          <AgendaHeader day={day} onDay={showDay} onCreate={() => create()} onSummary={() => setSummary(true)} />
           {failure}
           <Box sx={{ flex: '1 1 0', minHeight: 0, display: 'flex' }}>
             <Box component="section" aria-label="Agenda de la semaine" sx={{ flex: '1 1 0', minWidth: 0 }}>
@@ -114,6 +116,7 @@ export default function AgendaPage() {
           </Box>
         </>
       )}
+      {summary && <DaySummaryDialog initialDay={phone ? openDay(day) : day} onClose={() => setSummary(false)} />}
       {leaving && <DiscardConfirm onDiscard={() => { setDirty(false); leaving(); }} onClose={() => setLeaving(undefined)} />}
       <LeaveGuard isDirty={isDirty} stays={keepsAppointment} onLeave={() => setDirty(false)} />
     </Box>

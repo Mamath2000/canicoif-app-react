@@ -42,16 +42,27 @@ développement distante : `ssh -L 5173:localhost:5173 <serveur>`, puis `http://l
 | `MONGO_URI` | base MongoDB |
 | `TRUST_PROXY` | adresses des reverse proxies dont `X-Forwarded-For` est accepté (défaut `192.168.100.180`, vide = aucun) |
 | `TEST_BANNER` | `true` : bandeau « VERSION DE TEST » ; l'app refuse alors de démarrer avec un vrai fournisseur de SMS |
-| `SMS_PROVIDER` | fournisseur des rappels SMS. Seul `log` (défaut) existe : **envois simulés**, rien ne part |
+| `SMS_PROVIDER` | fournisseur des rappels SMS : `log` (défaut, **envois simulés**, rien ne part) ou `ovh` (envois réels) |
+| `SMS_SENDER` | avec `ovh` : nom d'expéditeur déclaré chez OVHcloud (11 caractères au plus) |
+| `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY` | avec `ovh` : les trois clés du token d'API, secrètes |
+| `OVH_SMS_SERVICE` | avec `ovh`, facultative : compte SMS (`sms-…`), à définir seulement si le compte OVH en a plusieurs |
 | `CLIENTS_LIMIT`, `ANIMAUX_LIMIT` | nombre maximal de résultats de recherche |
 
 Les règles métier (jours, semaines, statistiques) sont calculées à l'heure de Paris, quel que soit le fuseau du serveur.
 
 ## Rappels SMS
 
-L'envoi automatique est fait par l'app elle-même, chaque minute : une seule instance par base. Pour brancher un
-fournisseur, écrire son pilote dans `backend/sms/providers/` (interface décrite dans `index.js`), puis définir
-`SMS_PROVIDER`.
+L'envoi automatique est fait par l'app elle-même, chaque minute : une seule instance par base.
+
+Pour des envois réels avec OVHcloud :
+
+1. Acheter un pack de SMS et déclarer un expéditeur dans l'espace client OVHcloud.
+2. Créer un token sur <https://eu.api.ovh.com/createToken/>, validité illimitée, avec trois droits : `GET /sms`,
+   `GET /sms/*` et `POST /sms/*/jobs`.
+3. Définir `SMS_PROVIDER=ovh`, `SMS_SENDER` et les trois clés dans `canicoif.env`, puis recréer le conteneur.
+
+L'app refuse de démarrer s'il manque une variable. Pour un autre fournisseur, écrire son pilote dans
+`backend/sms/providers/` (interface décrite dans `index.js`).
 
 ## Passage de la 3.1 à la 3.2
 

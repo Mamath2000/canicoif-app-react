@@ -2,7 +2,7 @@
 const express = require('express');
 const Client = require('../models/Client');
 const Animal = require('../models/Animal');
-const { looseRegex, phoneRegex, phoneSearchText, searchRegex } = require('../utils/text');
+const { looseRegex, startRegex, phoneRegex, phoneSearchText, searchRegex } = require('../utils/text');
 const router = express.Router();
 
 const PAGE_SIZE = 30;
@@ -21,9 +21,22 @@ async function clientsMatching(term, phone, animalFilter) {
 const textOf = (value) => String(value || '').trim().slice(0, 100);
 const wordsOf = (value) => textOf(value).split(/\s+/).filter(Boolean).slice(0, 6);
 const pageOf = (value) => Math.max(1, parseInt(value, 10) || 1);
-const paginate = (find, page) => find.collation({ locale: 'fr' }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).lean();
 
-// Clients. ?q= words on anything, all required ; nom= ; animal= ; tel= ; archives=true and decedes=true to include them ; page=
+// One page of results, those for which `first` (an aggregation expression) is true ahead of the others
+const paginate = (model, query, first, sort, page) => model.aggregate([
+  { $match: query },
+  { $addFields: { rank: { $cond: [first, 0, 1] } } },
+  { $sort: { rank: 1, ...sort } },
+  { $skip: (page - 1) * PAGE_SIZE },
+  { $limit: PAGE_SIZE },
+  { $project: { rank: 0 } },
+]).collation({ locale: 'fr' });
+
+// True when the name of the animal starts with one of these texts
+const nameStartsWith = (texts) => ({ $or: texts.map((text) => ({ $regexMatch: { input: '$nom', regex: startRegex(text) } })) });
+
+// Clients. ?q= words on anything, all required ; nom= ; animal= ; tel=  ; archives=true and decedes=true to include them ; page=
+// Listed first: clients whose name starts with the typed text, and owners of an animal whose name does
 router.get('/', async (req, res) => {
   const text = textOf(req.query.q);
   const page = pageOf(req.query.page);
@@ -42,9 +55,22 @@ router.get('/', async (req, res) => {
   if (req.query.archives !== 'true') conditions.push({ archive: { $ne: true } });
   const query = conditions.length ? { $and: conditions } : {};
 
+  const words = phone ? [] : terms;
+  const [clientStarts, animalStarts] = [req.query.nom, req.query.animal].map((value) => {
+    const typed = wordsOf(value).join(' ');
+    return (typed ? [...words, typed] : words).map(startRegex);
+  });
+  const owners = animalStarts.length
+    ? await Animal.find({ ...animalFilter, $or: animalStarts.map((nom) => ({ nom })) }).distinct('clientId')
+    : [];
+  const first = { $or: [
+    { $in: ['$_id', owners] },
+    ...clientStarts.flatMap((regex) => ['$nom', '$prenom'].map((field) => ({ $regexMatch: { input: { $ifNull: [field, ''] }, regex } }))),
+  ] };
+
   const [total, clients] = await Promise.all([
     Client.countDocuments(query),
-    paginate(Client.find(query).sort({ nom: 1, prenom: 1, _id: 1 }), page),
+    paginate(Client, query, first, { nom: 1, prenom: 1, _id: 1 }, page),
   ]);
   const animals = await Animal.find({ ...animalFilter, clientId: { $in: clients.map((c) => c._id) } }).sort({ decede: 1, nom: 1 }).lean();
   res.json({
@@ -65,10 +91,13 @@ router.get('/animals', async (req, res) => {
   if (req.query.archives !== 'true') conditions.push({ clientId: { $nin: await Client.find({ archive: true }).distinct('_id') } });
   const query = conditions.length ? { $and: conditions } : {};
 
-  const [total, animals] = await Promise.all([
+  // Names starting with the typed text come first: "rio" lists Rio before Erios
+  const name = wordsOf(req.query.nom).join(' ');
+  const [total, found] = await Promise.all([
     Animal.countDocuments(query),
-    paginate(Animal.find(query).sort({ nom: 1, _id: 1 }).populate('clientId', 'nom prenom mobile tel archive'), page),
+    paginate(Animal, query, name ? nameStartsWith([name]) : false, { nom: 1, _id: 1 }, page),
   ]);
+  const animals = await Animal.populate(found, { path: 'clientId', select: 'nom prenom mobile tel archive', options: { lean: true } });
   res.json({
     total,
     totalPages: Math.ceil(total / PAGE_SIZE),

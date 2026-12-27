@@ -15,6 +15,9 @@ const looseRegex = (text) => new RegExp(escapeRegex(text).replace(/\p{L}/gu, (le
   return group ? `[${group}]` : letter;
 }), 'i');
 
+// Same, at the start of the value only: used to list those results first
+const startRegex = (text) => new RegExp(`^${looseRegex(text).source}`, 'i');
+
 // Start or part of a phone number, however it was typed or stored: 06…, +336…, 00336…. null if it is not a number.
 function phoneRegex(text) {
   if (!/^[\d\s.+\-()/]+$/.test(text)) return null;
@@ -24,4 +27,4 @@ function phoneRegex(text) {
   return national.startsWith('0') ? new RegExp(`(^0|^\\+33)${escapeRegex(national.slice(1))}`) : new RegExp(escapeRegex(national));
 }
 
-module.exports = { looseRegex, phoneRegex, escapeRegex, searchRegex, compactPhone, phoneSearchText };
+module.exports = { looseRegex, startRegex, phoneRegex, escapeRegex, searchRegex, compactPhone, phoneSearchText };
