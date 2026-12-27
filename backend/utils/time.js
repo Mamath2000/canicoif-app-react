@@ -42,6 +42,26 @@ function parisDayStart(day) {
   return parisDate(year, month, dayOfMonth);
 }
 
+const pad = (number) => String(number).padStart(2, '0');
+
+// YYYY-MM-DD day of an instant, in Paris
+function dayOf(date) {
+  const { year, month, day } = parisParts(date);
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+// Calendar arithmetic on YYYY-MM-DD days
+const utcDay = (day) => new Date(`${day}T00:00:00Z`);
+function addDays(day, count) {
+  const date = utcDay(day);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
+}
+const weekday = (day) => utcDay(day).getUTCDay() || 7; // 1 = Monday
+
+// Instant of "HH:MM", Paris time, on a YYYY-MM-DD day
+const atTime = (day, time) => parisDate(...day.split('-').map(Number), ...time.split(':').map(Number));
+
 // ISO week and ISO week-numbering year of a calendar day
 function isoWeek(year, month, day) {
   const d = new Date(Date.UTC(year, month - 1, day));
@@ -60,4 +80,4 @@ function isoYearStart(isoYear) {
   return parisDate(isoYear, 1, 4 - (weekday - 1));
 }
 
-module.exports = { TIMEZONE, parisParts, parisDate, parisDayStart, isoWeek, isoWeeksInYear, isoYearStart };
+module.exports = { dayOf, addDays, weekday, atTime, TIMEZONE, parisParts, parisDate, parisDayStart, isoWeek, isoWeeksInYear, isoYearStart };

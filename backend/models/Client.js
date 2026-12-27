@@ -12,6 +12,8 @@ const ClientSchema = new mongoose.Schema({
   mobile: String,
   email: String,
   commentaire: String,
+  // SMS reminders: automatic, on demand (also when missing) or never
+  smsMode: { type: String, enum: ['auto', 'demand', 'never'] },
   archive: { type: Boolean, default: false } // <-- Ajout du flag archive
 }, { timestamps: true });
 

@@ -7,7 +7,7 @@ function pick(body, fields) {
   return out;
 }
 
-const CLIENT_FIELDS = ['nom', 'prenom', 'adresse', 'tel', 'mobile', 'email', 'commentaire', 'archive'];
+const CLIENT_FIELDS = ['nom', 'prenom', 'adresse', 'tel', 'mobile', 'email', 'commentaire', 'archive', 'smsMode'];
 const ANIMAL_FIELDS = ['nom', 'espece', 'race', 'taille', 'couleur', 'comportement', 'dateNaissance', 'activiteDefault', 'decede', 'tarif', 'clientId'];
 const APPOINTMENT_FIELDS = ['animalId', 'title', 'start', 'end', 'comment', 'tarif', 'highlight'];
 

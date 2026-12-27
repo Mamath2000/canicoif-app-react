@@ -4,7 +4,10 @@ const Appointment = require('../models/Appointment');
 const Animal = require('../models/Animal'); // Assure-toi que c'est bien importé
 const { pick, changedFields, APPOINTMENT_FIELDS } = require('../utils/pick');
 const { audit } = require('../utils/audit');
-const { parisDayStart, parisParts } = require('../utils/time');
+const Reminder = require('../models/Reminder');
+const { reminderId } = require('../models/Reminder');
+const { dayOf, parisDayStart, parisParts } = require('../utils/time');
+const { describeReminder } = require('../sms/reminders');
 const { createOnce } = require('../utils/createOnce');
 
 // Error text for dates that the agenda could not show, or null
@@ -34,10 +37,15 @@ router.get('/', async (req, res) => {
     const animalIds = appointments.map(a => a.animalId).filter(Boolean);
     const animaux = await Animal.find({ _id: { $in: animalIds } })
       .select('nom espece race taille couleur comportement dateNaissance decede clientId')
-      .populate('clientId', 'nom prenom tel mobile')
+      .populate('clientId', 'nom prenom tel mobile smsMode')
       .lean();
     const animauxById = {};
     animaux.forEach(({ clientId: client, ...a }) => { animauxById[a._id.toString()] = { ...a, clientId: client?._id, client }; });
+
+    // SMS reminders: one per client and day
+    const reminderIdOf = (a) => reminderId(animauxById[a.animalId?.toString()]?.clientId, dayOf(a.start));
+    const reminders = await Reminder.find({ _id: { $in: appointments.filter((a) => a.animalId).map(reminderIdOf) } }).lean();
+    const reminderById = new Map(reminders.map((r) => [r._id, describeReminder(r)]));
 
     // On ajoute le comportement dynamiquement à chaque rendez-vous
     const result = appointments.map(a => {
@@ -45,6 +53,7 @@ router.get('/', async (req, res) => {
       return {
         ...a,
         animal: animal,
+        reminder: reminderById.get(reminderIdOf(a)),
         comportement: animal?.comportement || ""
       };
     });

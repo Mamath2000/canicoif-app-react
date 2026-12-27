@@ -1,8 +1,11 @@
 const User = require('../models/User');
 const secrets = require('./secrets');
+const { providerError } = require('../sms/providers');
 
 // Refuses to start rather than locking out, or silently exposing, the accounts that use two-factor authentication
 async function checkConfiguration() {
+  const invalidProvider = providerError();
+  if (invalidProvider) throw new Error(invalidProvider);
   const configured = secrets.isConfigured(); // throws if the key is malformed
   const enrolled = await User.findOne({ 'totp.enabledAt': { $ne: null } });
   if (!enrolled) {

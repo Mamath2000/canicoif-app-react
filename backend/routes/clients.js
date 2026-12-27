@@ -7,11 +7,15 @@ const { pick, changedFields, CLIENT_FIELDS } = require('../utils/pick');
 const { audit } = require('../utils/audit');
 const { createOnce } = require('../utils/createOnce');
 const { searchRegex, phoneSearchText, compactPhone } = require('../utils/text');
+const { toE164 } = require('../utils/phone');
+const GlobalSettings = require('../models/GlobalSettings');
+const Reminder = require('../models/Reminder');
 
-// Champs écrits par l'API, numéros de téléphone sans séparateurs
+// Champs écrits par l'API ; numéros sans séparateurs, mobile au format international (+336…) pour les SMS
 function clientFields(body) {
   const fields = pick(body, CLIENT_FIELDS);
-  for (const key of ['tel', 'mobile']) if (key in fields) fields[key] = compactPhone(fields[key]);
+  if ('tel' in fields) fields.tel = compactPhone(fields.tel);
+  if ('mobile' in fields) fields.mobile = toE164(fields.mobile);
   return fields;
 }
 
@@ -81,7 +85,9 @@ router.get("/", async (req, res) => {
 // Créer un client
 router.post("/", async (req, res) => {
   try {
-    const { document: client, created } = await createOnce(Client, req.body._id, clientFields(req.body));
+    const { document: client, created } = await createOnce(Client, req.body._id, {
+      smsMode: (await GlobalSettings.read()).smsDefaultMode, ...clientFields(req.body),
+    });
     if (created) await audit(req, 'client.create', { targetId: client._id, target: clientName(client) });
     res.status(201).json(client);
   } catch (err) {
@@ -143,6 +149,7 @@ router.put("/:id", async (req, res) => {
 router.delete("/:id", async (req, res) => {
   const client = await Client.findByIdAndDelete(req.params.id);
   if (!client) return res.status(404).json({ error: "Client non trouvé" });
+  await Reminder.deleteMany({ clientId: client._id }); // numbers and messages
   await audit(req, 'client.delete', { targetId: client._id, target: clientName(client) });
   res.json({ message: "Client supprimé" });
 });

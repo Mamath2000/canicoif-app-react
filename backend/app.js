@@ -39,6 +39,7 @@ app.use('/api/clients', require('./routes/clients'));
 app.use('/api/appointments', require('./routes/appointments'));
 app.use('/api/animaux', require('./routes/animaux'));
 app.use('/api/search', require('./routes/search'));
+app.use('/api/reminders', require('./routes/reminders'));
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/settings', require('./routes/settings'));
 // Admin seulement
