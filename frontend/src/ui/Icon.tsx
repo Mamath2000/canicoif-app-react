@@ -5,6 +5,7 @@ const PATHS = {
   message: 'M4 5h16v11H10l-5 4v-4H4z',
   stats: 'M5 20V11M12 20V4M19 20v-6',
   settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 4.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM8 14.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5',
   logout: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',

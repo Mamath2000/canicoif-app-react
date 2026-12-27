@@ -24,6 +24,16 @@ comportement :
 | Fond violet | rendez-vous **mis en avant** |
 | Triangle et étiquette | animal *Agressif*, *Gueulard* ou *Peureux* |
 
+## Résumé de la journée
+
+Bouton **Résumé** en haut de l'agenda (sur téléphone, l'icône de liste à côté du compte) : les rendez-vous d'un jour avec
+l'heure, le client, l'animal, la prestation (champ **Activité**) et le tarif, puis le total du jour et celui de la semaine. Les boutons **Lun** à **Ven** choisissent le
+jour, **Semaine** affiche tous les rendez-vous de la semaine avec leur total. Les flèches passent d'un jour ouvré à
+l'autre, ou d'une semaine à l'autre. Un rendez-vous libre n'y figure que s'il a un tarif.
+
+**Copier pour tableur** met la liste affichée (jour ou semaine) dans le presse-papiers (date, client, animal, prestation, tarif), à coller dans Excel,
+LibreOffice ou Google Sheets : chaque information arrive dans sa colonne. La première ligne contient les titres.
+
 ## Créer un rendez-vous
 
 1. **Nouveau RDV**, ou un clic sur un créneau de l'agenda (1 heure), ou un clic-glisser sur la durée voulue.
