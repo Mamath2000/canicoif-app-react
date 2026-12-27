@@ -7,6 +7,8 @@ import type { Session, Settings } from '../api/types';
 import { useFetch } from '../api/useFetch';
 import AgendaPage from '../pages/agenda/AgendaPage';
 import AccountPage from '../pages/account/AccountPage';
+import ClientPage from '../pages/clients/ClientPage';
+import ClientsPage from '../pages/clients/ClientsPage';
 import LoginPage from '../pages/login/LoginPage';
 import { SessionContext } from './session';
 import Shell from './Shell';
@@ -56,6 +58,8 @@ export default function App() {
           <Route element={<Shell />}>
             {value.settings.showStatsFlag && <Route path="statistiques" element={<StatsPage />} />}
             <Route path="agenda" element={<AgendaPage />} />
+            <Route path="clients" element={<ClientsPage />} />
+            <Route path="clients/:id" element={<ClientPage />} />
             <Route path="compte" element={<AccountPage />} />
             {value.user.role === 'admin' && <Route path="parametres/:section?" element={<SettingsPage />} />}
             <Route path="*" element={<Navigate to="/agenda" replace />} />

@@ -1,0 +1,56 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import { api, emit, errorMessage } from '../../api/client';
+import type { Client } from '../../api/types';
+import Card from '../../ui/Card';
+import LeaveGuard from '../../ui/LeaveGuard';
+import ClientFields from './ClientFields';
+import { clientBody, clientErrors, clientForm, type ClientForm } from './forms';
+
+// Contact details, always editable on a computer. The buttons appear with the first change.
+export default function ContactCard({ client }: { client: Client }) {
+  // Only what was typed: the rest follows the server
+  const [changes, setChanges] = useState<Partial<ClientForm>>({});
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const saved = clientForm(client);
+  const form = { ...saved, ...changes };
+  const dirty = (Object.keys(changes) as (keyof ClientForm)[]).some((key) => form[key] !== saved[key]);
+  const errors = dirty ? clientErrors(form) : {};
+
+  const dirtyRef = useRef(false);
+  useEffect(() => { dirtyRef.current = dirty; }, [dirty]);
+  const isDirty = useCallback(() => dirtyRef.current, []);
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    if (saving || !dirty || Object.keys(errors).length) return;
+    setSaving(true);
+    setError('');
+    try {
+      await api.put(`/api/clients/${client._id}`, clientBody(form));
+      emit('changed');
+    } catch (err) {
+      setError(errorMessage(err, "Le client n'a pas été enregistré."));
+    }
+    setSaving(false);
+  };
+
+  return (
+    <Card title="Coordonnées">
+      <Box component="form" onSubmit={save} noValidate aria-label="Coordonnées">
+        <ClientFields form={form} errors={errors} onChange={(typed) => setChanges((c) => ({ ...c, ...typed }))} />
+        {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
+        {dirty && (
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', pt: '14px' }}>
+            <Button onClick={() => { setChanges({}); setError(''); }}>Annuler</Button>
+            <Button type="submit" variant="contained" color="primary" disabled={saving}>Enregistrer</Button>
+          </Box>
+        )}
+      </Box>
+      <LeaveGuard isDirty={isDirty} onLeave={() => { dirtyRef.current = false; setChanges({}); }} />
+    </Card>
+  );
+}

@@ -8,8 +8,8 @@ type Props = { form: ClientForm; errors: Partial<Record<keyof ClientForm, string
 export default function ClientFields({ form, errors, onChange, short, autoFocus }: Props) {
   const field = (name: keyof ClientForm) => ({ value: form[name], error: errors[name], onChange: (value: string) => onChange({ [name]: value }) });
   return (
-    <>
-      <Box sx={FIELD_GRID}>
+    <Box sx={{ containerType: 'inline-size' }}>
+      <Box sx={short ? FIELD_GRID : { ...FIELD_GRID, '@container (min-width: 700px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' } }}>
         <Field label="Nom" {...field('nom')} required autoFocus={autoFocus} />
         <Field label="Prénom" {...field('prenom')} />
         <Field label="Mobile" type="tel" {...field('mobile')} />
@@ -24,6 +24,6 @@ export default function ClientFields({ form, errors, onChange, short, autoFocus 
         )}
       </Box>
       {!short && <Field label="Commentaire" {...field('commentaire')} multiline maxRows={6} sx={{ pt: '12px' }} />}
-    </>
+    </Box>
   );
 }

@@ -51,7 +51,8 @@ export function phoneText(phone?: string): string {
 }
 export const phoneLink = (phone: string) => phone.replace(/[^\d+]/g, '');
 
-const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+// "48 €", "52,50 €"
+const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', trailingZeroDisplay: 'stripIfInteger' });
 export const priceText = (price?: number | null) => (price === null || price === undefined ? '' : euros.format(price));
 
 // Price typed by the user: null if empty, undefined if it is not a price

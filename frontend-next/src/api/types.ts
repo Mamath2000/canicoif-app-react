@@ -1,7 +1,7 @@
 export type Step = 'login' | 'totp' | 'reset' | 'enroll' | 'full';
 export type User = { id: string; username: string; role: 'user' | 'admin'; twoFactor: boolean };
 export type Session = { step: Step; user: User | null; passkeys: boolean; trustedDeviceDays: number };
-export type Settings = { showStatsFlag: boolean; require2fa: boolean; trustedDeviceDays: number };
+export type Settings = { showStatsFlag: boolean; require2fa: boolean; trustedDeviceDays: number; salonName: string; salonPhone: string };
 
 export type Client = {
   _id: string;

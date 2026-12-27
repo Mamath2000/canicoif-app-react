@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useSearchParams, type Location } from 'react-router';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import { api, emit, errorMessage } from '../../api/client';
@@ -8,7 +8,7 @@ import { useFetch } from '../../api/useFetch';
 import { colors } from '../../app/theme';
 import { defaultEnd, suggestedSlot, type Slot } from '../../lib/schedule';
 import { addDays, isDay, mondayOf, parisDay, parisTime, toInstant } from '../../lib/time';
-import Confirm from '../../ui/Confirm';
+import LeaveGuard, { DiscardConfirm } from '../../ui/LeaveGuard';
 import { usePhone } from '../../ui/usePhone';
 import AgendaHeader from './AgendaHeader';
 import AppointmentEditor from './AppointmentEditor';
@@ -17,6 +17,9 @@ import WeekView from './WeekView';
 
 const NO_APPOINTMENT: Appointment[] = [];
 const slotOf = ({ start, end }: Appointment): Slot => ({ day: parisDay(start), start: parisTime(start), end: parisTime(end) });
+
+const appointmentIn = ({ search }: Location) => new URLSearchParams(search).get('rdv');
+const keepsAppointment = (from: Location, to: Location) => from.pathname === to.pathname && appointmentIn(from) === appointmentIn(to);
 
 // The address holds the state of the page:
 // ?date= day shown ; ?rdv=<id> appointment open ; ?rdv=nouveau&jour=&debut=&fin=&animal= new appointment
@@ -45,6 +48,7 @@ export default function AgendaPage() {
   // Changes typed and not saved: asked before leaving them
   const dirty = useRef(false);
   const setDirty = useCallback((value: boolean) => { dirty.current = value; }, []);
+  const isDirty = useCallback(() => dirty.current, []);
   const [leaving, setLeaving] = useState<() => void>();
   const guarded = (action: () => void) => {
     if (dirty.current) setLeaving(() => action);
@@ -106,12 +110,8 @@ export default function AgendaPage() {
           </Box>
         </>
       )}
-      {leaving && (
-        <Confirm
-          title="Abandonner la saisie ?" text="Les changements de ce rendez-vous ne sont pas enregistrés." confirm="Abandonner" failure=""
-          run={async () => { setDirty(false); leaving(); }} onClose={() => setLeaving(undefined)}
-        />
-      )}
+      {leaving && <DiscardConfirm onDiscard={() => { setDirty(false); leaving(); }} onClose={() => setLeaving(undefined)} />}
+      <LeaveGuard isDirty={isDirty} stays={keepsAppointment} onLeave={() => setDirty(false)} />
     </Box>
   );
 }
