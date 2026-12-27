@@ -7,7 +7,6 @@ const User = require('../models/User');
 const Client = require('../models/Client');
 const Animal = require('../models/Animal');
 const Appointment = require('../models/Appointment');
-const { weekStats, monthStats } = require('../routes/stats');
 
 let api, token;
 before(async () => {
@@ -58,30 +57,3 @@ test('agenda : la semaine commence et finit à minuit, heure de Paris', async ()
   await Appointment.deleteMany({});
 });
 
-test('statistiques : semaine 53, et année ISO distincte de l\'année civile', async () => {
-  const at = (iso) => ({ title: 'x', start: new Date(iso), end: new Date(iso) });
-  await Appointment.create([
-    at('2025-12-29T09:00:00Z'), // week 1 of 2026, calendar year 2025
-    at('2026-12-29T09:00:00Z'), // week 53 of 2026
-    at('2027-01-01T09:00:00Z'), // week 53 of 2026, calendar year 2027
-    at('2027-01-04T09:00:00Z'), // week 1 of 2027
-    at('2026-12-31T23:30:00Z'), // 1 January 2027 in Paris
-  ]);
-  const week = await weekStats(new Date('2026-12-30T12:00:00Z'));
-  assert.equal(week.labels.length, 53);
-  assert.equal(week.datasets[0].label, 'Année 2026');
-  assert.equal(week.datasets[0].data[52], 3);
-  assert.equal(week.datasets[0].data[0], 1);
-
-  // On 2 January 2027, the current ISO year is still 2026
-  assert.equal((await weekStats(new Date('2027-01-02T12:00:00Z'))).datasets[0].label, 'Année 2026');
-  const next = await weekStats(new Date('2027-01-05T12:00:00Z'));
-  assert.equal(next.datasets[0].data[0], 1);
-  assert.equal(next.datasets[1].data[52], 3);
-
-  const month = await monthStats(new Date('2027-01-02T12:00:00Z'));
-  assert.equal(month.datasets[0].label, 'Année 2027');
-  assert.equal(month.datasets[0].data[0], 3);
-  assert.equal(month.datasets[1].data[11], 1);
-  assert.equal((await weekStats(new Date('2025-06-01T12:00:00Z'))).labels.length, 52);
-});

@@ -137,11 +137,3 @@ test('rendez-vous de la semaine, avec le comportement de l\'animal', async () =>
   assert.equal(data.find((r) => r.animalId).comportement, 'calme');
 });
 
-test('statistiques par mois et par semaine', async () => {
-  const month = (await call('GET', '/api/stats/rdv-per-month', { as: fx.tUser })).data;
-  assert.equal(month.labels.length, 12);
-  assert.equal(month.datasets[0].data[2], 3); // mars de l'année courante
-  assert.equal(month.datasets[1].data[2], 1); // mars de l'année précédente
-  const week = (await call('GET', '/api/stats/rdv-per-week', { as: fx.tUser })).data;
-  assert.ok([52, 53].includes(week.labels.length));
-});

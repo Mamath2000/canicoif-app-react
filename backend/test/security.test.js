@@ -138,7 +138,7 @@ test('utilisateurs : doublon sans tenir compte des majuscules, rôle inconnu, ch
   assert.equal((await create({ username: 'ADMIN' })).status, 409);
   assert.equal((await create({ username: 'autre', role: 'root' })).status, 400);
   const { data } = await api.call('GET', '/api/users', { as: tAdmin });
-  assert.deepEqual([...new Set(data.flatMap(Object.keys))].sort(), ['_id', 'passkeys', 'resetFlag', 'role', 'twoFactor', 'username']);
+  assert.deepEqual([...new Set(data.flatMap(Object.keys))].sort(), ['_id', 'passkeys', 'resetFlag', 'role', 'statsAccess', 'twoFactor', 'username']);
 });
 
 test('requête mal formée : 400 en JSON, sans détail interne', async () => {

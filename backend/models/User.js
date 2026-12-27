@@ -4,6 +4,8 @@ const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   passwordHash: { type: String, required: true },
   role: { type: String, enum: ['admin', 'user'], default: 'user' },
+  // Statistics visible or not ; missing: see utils/statsAccess.js
+  statsAccess: { type: Boolean },
   resetFlag: { type: Boolean, default: false },
   tempPasswordHash: { type: String, default: null },
   // Temporary code: end of validity and number of failed attempts

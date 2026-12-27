@@ -2,11 +2,13 @@ const express = require('express');
 const crypto = require('crypto');
 const User = require('../models/User');
 const Passkey = require('../models/Passkey');
+const GlobalSettings = require('../models/GlobalSettings');
 const { isAdmin } = require('../middleware/auth');
 const { audit } = require('../utils/audit');
 const { escapeRegex } = require('../utils/text');
 const { passwordError, hashPassword } = require('../utils/password');
 const { revokeAccess } = require('../utils/sessions');
+const { hasStatsAccess } = require('../utils/statsAccess');
 const router = express.Router();
 
 const TEMP_CODE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -22,14 +24,15 @@ router.param('id', async (req, res, next, id) => {
 
 // Liste des utilisateurs
 router.get('/', async (req, res) => {
-  const [users, passkeys] = await Promise.all([
+  const [settings, users, passkeys] = await Promise.all([
+    GlobalSettings.read(),
     User.find().sort({ username: 1 }).lean(),
     Passkey.aggregate([{ $group: { _id: '$userId', count: { $sum: 1 } } }]),
   ]);
   const passkeyCount = new Map(passkeys.map((p) => [String(p._id), p.count]));
   res.json(users.map((u) => ({
     _id: u._id, username: u.username, role: u.role, resetFlag: Boolean(u.resetFlag),
-    twoFactor: Boolean(u.totp?.enabledAt), passkeys: passkeyCount.get(String(u._id)) || 0,
+    statsAccess: hasStatsAccess(u, settings), twoFactor: Boolean(u.totp?.enabledAt), passkeys: passkeyCount.get(String(u._id)) || 0,
   })));
 });
 
@@ -47,7 +50,7 @@ router.post('/', async (req, res) => {
   const invalid = passwordError(password);
   if (invalid) return res.status(400).json({ error: invalid });
 
-  const user = await User.create({ username, passwordHash: await hashPassword(password), role });
+  const user = await User.create({ username, passwordHash: await hashPassword(password), role, statsAccess: false });
   await audit(req, 'user.create', { targetId: user._id, target: username });
   res.status(201).json({ id: user._id, username: user.username, role: user.role });
 });
@@ -70,6 +73,16 @@ router.post('/:id/flag-reset', async (req, res) => {
   await revokeAccess(user._id);
   await audit(req, 'user.reset-password', { targetId: user._id, target: user.username });
   res.json({ tempPassword }); // Affiché à l'admin uniquement
+});
+
+// Statistics shown or hidden for this account
+router.post('/:id/stats-access', async (req, res) => {
+  const { allowed } = req.body || {};
+  if (typeof allowed !== 'boolean') return res.status(400).json({ error: 'Valeur invalide' });
+  const user = req.target;
+  await User.updateOne({ _id: user._id }, { $set: { statsAccess: allowed } });
+  await audit(req, allowed ? 'user.stats-on' : 'user.stats-off', { targetId: user._id, target: user.username });
+  res.json({ success: true });
 });
 
 // Lost phone: the account signs in again with its password only, and can enable 2FA again

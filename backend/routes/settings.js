@@ -4,6 +4,7 @@ const GlobalSettings = require('../models/GlobalSettings');
 const User = require('../models/User');
 const { isAdmin } = require('../middleware/auth');
 const { audit } = require('../utils/audit');
+const { hasStatsAccess } = require('../utils/statsAccess');
 const { templateError } = require('../sms/message');
 const router = express.Router();
 
@@ -30,8 +31,10 @@ const CHECKS = {
   },
 };
 
+// statsAccess: of the account that asks
 router.get('/', async (req, res) => {
-  res.json(await GlobalSettings.read());
+  const settings = await GlobalSettings.read();
+  res.json({ ...settings, statsAccess: hasStatsAccess(req.account, settings) });
 });
 
 // Only the settings present in the request are changed
