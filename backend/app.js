@@ -46,13 +46,13 @@ app.use('/api/users', require('./routes/users'));
 app.use('/api/audit', require('./routes/audit'));
 
 // 📁 Fichiers statiques du frontend (build Vite)
-const frontendPath = path.resolve(__dirname, process.env.FRONT_DIST || '../frontend/dist');
-// Fichiers de build versionnés (/assets, nom avec hash) : cache long ; index.html jamais en cache
+const frontendPath = path.resolve(__dirname, '../frontend/dist');
+// Fichiers de build versionnés (/assets, nom avec hash) : cache long ; les autres (index.html, sw.js…) sont revérifiés à chaque fois
 app.use(express.static(frontendPath, {
   setHeaders(res, filePath) {
     if (filePath.includes(`${path.sep}assets${path.sep}`)) {
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    } else if (filePath.endsWith('.html')) {
+    } else {
       res.setHeader('Cache-Control', 'no-cache');
     }
   },

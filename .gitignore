@@ -19,10 +19,10 @@ Thumbs.db
 
 # Build React (frontend)
 frontend/build/
-frontend*/node_modules/
+frontend/node_modules/
 frontend/.env
 frontend/.env.*
-frontend*/dist/
+frontend/dist/
 
 # Build backend (si tu utilises un dossier dist ou build)
 backend/dist/

@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Canicoif",
+  "short_name": "Canicoif",
+  "description": "Agenda, clients et animaux du salon",
+  "lang": "fr",
+  "start_url": "/agenda",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#28281C",
+  "theme_color": "#28281C",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
