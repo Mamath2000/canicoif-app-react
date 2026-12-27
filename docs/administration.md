@@ -13,12 +13,13 @@ sidebar_position: 5
   de confiance.
 - **Utiliser l'empreinte ou une clé** connecte sans mot de passe, quand une clé d'accès a été ajoutée au compte.
 - La session dure **12 heures**, puis l'application redemande la connexion.
-- Déconnexion : symbole ⎋ à côté du nom d'utilisateur, dans le bandeau.
+- Déconnexion : icône en bas du menu sur PC, bouton de la page **Mon compte** sur téléphone.
 - Après trop d'essais ratés, la connexion est refusée pendant 15 minutes au plus ; le message indique le délai.
 
 ## Sécurité du compte
 
-Bouton **Sécurité** du bandeau, pour chaque utilisateur. Le mot de passe est redemandé avant d'activer ou de
+Page **Mon compte**, pour chaque utilisateur : clic sur son nom en bas du menu, ou icône de personne en haut de l'agenda
+sur téléphone. Le mot de passe est redemandé avant d'activer ou de
 désactiver une protection.
 
 ### Double authentification
@@ -43,7 +44,7 @@ l'adresse de l'application où elle a été créée.
 
 ### Appareils et sessions
 
-La même fenêtre liste les appareils de confiance et les sessions ouvertes, avec un bouton **Retirer**. À utiliser
+La même page liste les appareils de confiance et les sessions ouvertes, avec un bouton **Retirer**. À utiliser
 aussitôt si un appareil est perdu.
 
 ## Rôles
@@ -51,11 +52,11 @@ aussitôt si un appareil est perdu.
 | Rôle | Droits |
 |---|---|
 | `user` | agenda, clients, animaux, recherche, statistiques (si activées) |
-| `admin` | idem + bouton **Paramètres** : utilisateurs et paramètres de l'application |
+| `admin` | idem + **Paramètres** (icône de réglages) : salon, utilisateurs, sécurité, journal |
 
 ## Gestion des utilisateurs (admin)
 
-**Paramètres** → **Gestion des utilisateurs** :
+**Paramètres** → **Utilisateurs** :
 
 - **Créer** un utilisateur : nom, mot de passe (12 caractères au moins), rôle ;
 - **Supprimer** un utilisateur (avec confirmation) : il est déconnecté aussitôt ;
@@ -67,12 +68,12 @@ régénère côté serveur (opération d'exploitation).
 - **Réinit. 2FA** : quand un utilisateur a perdu son téléphone et ses codes de secours. Il se reconnecte avec son seul
   mot de passe ; ses clés d'accès, appareils de confiance et sessions sont supprimés.
 
-La colonne **Double auth.** montre quels comptes l'ont activée.
+Une étiquette **2FA** ou **Sans 2FA** montre quels comptes l'ont activée.
 
 ### Mot de passe oublié
 
 1. L'administrateur clique sur **Réinit. mot de passe** en face de l'utilisateur : un **code
-   temporaire à 8 chiffres** s'affiche (une seule fois) et la colonne « Réinit. demandée » passe à *Oui*.
+   temporaire à 8 chiffres** s'affiche (une seule fois) et le compte porte l'étiquette « Réinitialisation en attente ».
 2. Il transmet ce code à l'utilisateur. Le code est valable **24 heures**, pour **une seule connexion**, et
    s'annule après 5 essais ratés : dans ces cas, l'administrateur en génère un nouveau.
 3. L'utilisateur se connecte avec son nom et **le code à la place du mot de passe**.
@@ -84,9 +85,10 @@ La colonne **Double auth.** montre quels comptes l'ont activée.
 
 | Paramètre | Effet |
 |---|---|
-| Activer les statistiques | affiche le bouton **Statistiques** dans le bandeau, pour tous les utilisateurs |
-| Double authentification obligatoire | plus personne ne peut la désactiver, et un nouveau compte doit l'activer à sa première connexion. Possible seulement quand tous les comptes l'ont activée |
-| Confiance d'un appareil | nombre de jours sans ressaisir le code, de 1 à 90 (30 par défaut) ; s'applique aussi aux appareils déjà enregistrés |
+| Nom et téléphone du salon | section **Salon et horaires**. Les horaires de l'agenda sont fixes : lundi au vendredi, 8 h à 19 h |
+| Statistiques | section **Utilisateurs** : les affiche dans le menu, pour tous les utilisateurs |
+| Double authentification obligatoire | section **Sécurité** : plus personne ne peut la désactiver, et un nouveau compte doit l'activer à sa première connexion. Possible seulement quand tous les comptes l'ont activée |
+| Confiance d'un appareil | section **Sécurité** : nombre de jours sans ressaisir le code, de 1 à 90 (30 par défaut) ; s'applique aussi aux appareils déjà enregistrés |
 
 ## Journal (admin)
 

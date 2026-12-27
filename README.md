@@ -1,8 +1,8 @@
 # Canicoif
 
 Application web de gestion des rendez-vous pour salon de toilettage : agenda hebdomadaire,
-fiches clients et animaux, historique des soins, statistiques. Données dans une base MongoDB
-locale.
+fiches clients et animaux, historique des soins, statistiques, sur PC et téléphone. Données dans une base
+MongoDB locale.
 
 ![Agenda de la semaine](docs/img/Canicoif-Accueil.png)
 
@@ -10,7 +10,7 @@ locale.
 
 ## Stack
 
-React (Vite) + Express + MongoDB, sessions en base et double authentification. Distribuée en image Docker
+React (TypeScript, Vite, MUI) + Express + MongoDB, sessions en base et double authentification. Distribuée en image Docker
 (`mathmath350/canicoif`) ; [`docker-compose.yml`](docker-compose.yml) donne un déploiement type
 (secret `TOTP_ENC_KEY` à fournir dans `canicoif.env`).
 
@@ -25,11 +25,12 @@ Tests, sur des bases MongoDB jetables (`canicoif-…-test`) de `localhost:27017`
 
 ```bash
 cd backend && npm test                          # API
+cd frontend && npm test && npm run lint         # front
 cd frontend && npm run build && cd ../e2e && npm install && npx playwright install chromium && npm test   # navigateur
 ```
 
-Le front de la version 3 est écrit à côté de l'actuel, dans `frontend-next/` (TypeScript), jusqu'à la bascule :
-`cd frontend-next && npm install && npm test && npm run lint && npm run build`, puis `E2E_NEXT=1 npm test` dans `e2e/`.
+Les clés d'accès et l'installation sur téléphone demandent HTTPS ou `localhost`. Pour essayer une instance de
+développement distante : `ssh -L 5173:localhost:5173 <serveur>`, puis `http://localhost:5173`.
 
 ## Variables d'environnement
 
@@ -44,6 +45,11 @@ Le front de la version 3 est écrit à côté de l'actuel, dans `frontend-next/`
 | `CLIENTS_LIMIT`, `ANIMAUX_LIMIT` | nombre maximal de résultats de recherche |
 
 Les règles métier (jours, semaines, statistiques) sont calculées à l'heure de Paris, quel que soit le fuseau du serveur.
+
+## Passage de la 2.2 à la 3.0
+
+Aucune migration : démarrer la 3.0 sur la même base. L'interface est nouvelle, le serveur et les données sont les mêmes.
+Retour arrière : redémarrer l'image 2.2.x sur la même base.
 
 ## Passage de la 2.1 à la 2.2
 

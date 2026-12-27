@@ -1,6 +1,6 @@
 ---
 title: Clients et animaux
-description: Fiches clients, fiches animaux et historique des rendez-vous
+description: Fiches clients, animaux et historique des rendez-vous
 sidebar_position: 3
 ---
 
@@ -8,40 +8,39 @@ sidebar_position: 3
 
 ## Fiche client
 
-Ouverte depuis la [recherche client](./recherche.md), depuis un rendez-vous ou depuis la fiche d'un animal.
-
-| Champ | Remarque |
-|---|---|
-| Nom, Prénom | |
-| Rue, Code postal, Ville | |
-| Téléphone, Mobile, Email | le téléphone et le mobile servent à la recherche ; espaces, points et tirets acceptés, retirés à l'enregistrement |
-| Commentaire | note libre |
-| Archiver | client qui ne vient plus : masqué par défaut dans les recherches, rien n'est supprimé |
-
-La fiche liste les animaux du client (les animaux décédés en dernier) ; un animal s'y ajoute ou
-s'y ouvre directement.
+Ouverte depuis la [recherche](./recherche.md), un rendez-vous ou les animaux récents.
 
 ![Fiche client](./img/Canicoif-ficheClient.png)
 
-## Fiche animal
+| Champ | Remarque |
+|---|---|
+| Nom | **obligatoire** |
+| Prénom, Rue, Code postal, Ville | |
+| Mobile, Téléphone fixe, Email | espaces, points et tirets acceptés dans les numéros, retirés à l'enregistrement |
+| Commentaire | note libre |
+
+- Sur PC, les coordonnées se modifient sur place : **Enregistrer** apparaît au premier changement.
+- Sur téléphone, la fiche s'ouvre en lecture, avec **Appeler**, **SMS** et **Rendez-vous** ; le crayon ouvre la
+  modification.
+- **Archiver** : pour un client qui ne vient plus. Il est masqué par défaut dans les recherches, rien n'est supprimé.
+- **Prendre rendez-vous** ouvre un nouveau rendez-vous pour l'animal choisi.
+
+## Animaux
+
+Les animaux sont sur la fiche de leur client, les animaux décédés en dernier. **Ajouter un animal** en crée un, le crayon
+en modifie un.
 
 | Champ | Valeurs |
 |---|---|
 | Nom de l'animal, Espèce | **obligatoires** ; espèce : Chien, Chat, NAC, Autre |
 | Race, Couleur, Date de naissance | libres |
 | Taille | Nain, Moyen, Grand |
-| Comportement | RAS, Agressif, Gueulard, Peureux : affiché en couleur dans l'agenda |
-| Activité / Description | prestation habituelle, reprise par défaut dans les nouveaux rendez-vous |
-| Tarif (€) | tarif habituel, repris par défaut dans les nouveaux rendez-vous |
-| Décédé | l'animal reste dans l'historique, mais est masqué par défaut dans les recherches |
+| Comportement | RAS, Agressif, Gueulard, Peureux : signalé dans l'agenda s'il n'est pas RAS |
+| Activité habituelle | reprise par défaut dans les nouveaux rendez-vous |
+| Tarif habituel (€) | repris par défaut dans les nouveaux rendez-vous |
+| Animal décédé | l'animal reste dans l'historique, mais est masqué par défaut dans les recherches |
 
-### Historique des rendez-vous
+## Historique
 
-La partie **Rendez-vous de l'animal** liste ses rendez-vous, du plus récent au plus ancien, 6 par
-page. L'activité et le tarif de chaque rendez-vous y sont modifiables : utile pour noter ce qui a
-réellement été fait et facturé. Les corrections sont enregistrées avec la fiche.
-
-## Animaux récents
-
-La colonne de gauche de l'écran principal liste les derniers animaux créés ou modifiés : un clic
-ouvre leur fiche sans passer par la recherche.
+L'historique liste les rendez-vous de tous les animaux du client, du plus récent au plus ancien. L'activité et le tarif
+de chacun sont modifiables : utile pour noter ce qui a réellement été fait et facturé.

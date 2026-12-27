@@ -6,35 +6,16 @@ sidebar_position: 4
 
 # Recherche
 
-Deux boutons de la colonne de gauche : **Recherche client** et **Recherche animal**. Les résultats
-se mettent à jour pendant la saisie.
+La page **Clients et animaux** (**Recherche** sur téléphone) cherche les clients et leurs animaux pendant la saisie. Sur
+PC, le champ en haut de l'agenda donne le même résultat en suggestions.
 
-## Recherche client
-
-| Critère | |
-|---|---|
-| Nom du client | |
-| Nom de l'animal | retrouve un client par le nom d'un de ses animaux |
-| Téléphone (fixe ou mobile) | |
-| Exclure les clients archivés | coché par défaut |
-
-Chaque résultat affiche le client (badge si archivé) et ses animaux vivants ; un clic ouvre la
-[fiche client](./clients-animaux.md#fiche-client).
-
-![Recherche client](./img/Canicoif-RechercheClient.png)
-
-## Recherche animal
+![Recherche](./img/Canicoif-Recherche.png)
 
 | Critère | |
 |---|---|
-| Nom de l'animal | |
-| Espèce | Toutes espèces, Chien, Chat, NAC, Autre |
-| Race | |
-| Exclure les animaux décédés | coché par défaut |
-| Exclure les clients archivés | coché par défaut |
+| Client, animal, race ou téléphone | un seul champ. Plusieurs mots sont possibles, tous exigés : `rex dupont`. Accents et majuscules indifférents |
+| Espèce | Toutes, Chien, Chat, NAC, Autre |
+| Clients archivés | à cocher pour les inclure |
+| Animaux décédés | à cocher pour les inclure |
 
-Chaque résultat affiche l'espèce (icône), le nom, la race, la taille, la couleur et le client.
-Un clic ouvre la [fiche de l'animal](./clients-animaux.md#fiche-animal) ; depuis un rendez-vous
-(bouton 🐾), le clic **associe** l'animal au rendez-vous.
-
-![Recherche animal](./img/Canicoif-RechercheAnimal.png)
+Un clic ouvre la [fiche du client](./clients-animaux.md#fiche-client). La recherche est conservée au retour.
