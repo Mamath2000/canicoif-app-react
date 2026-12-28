@@ -9,7 +9,7 @@ PROD_AUTH = \$${MONGO_INITDB_ROOT_USERNAME:+-u \$$MONGO_INITDB_ROOT_USERNAME -p 
 HOMELAB ?= $(HOME)/homelab
 PREPROD_REFRESH = $(HOMELAB)/sites/canicoif/canicoif-app/scripts/preprod-refresh.sh
 
-.PHONY: db-pull preprod-refresh helpinstall dev prod admin-pwd docker-build docker-up check setup-env start-mongo stop-mongo clean quick-start
+.PHONY: db-pull preprod-refresh version-minor version-major help install dev prod admin-pwd docker-build docker-up check setup-env start-mongo stop-mongo clean quick-start
 
 help:
 	@echo "🐕 Canicoif - Application de gestion de RDV pour Salon de Toilétage"
@@ -32,6 +32,8 @@ help:
 	@echo "🐳 DOCKER:"
 	@echo "  make docker-build   - Construire image Docker"
 	@echo "  make docker-up      - Lancer avec Docker Compose"
+	@echo "  make version-minor  - Prochaine image en version mineure (3.2.4 → 3.3.0)"
+	@echo "  make version-major  - Prochaine image en version majeure (3.2.4 → 4.0.0)"
 	@echo ""
 	@echo "🧹 MAINTENANCE:"
 	@echo "  make clean          - Nettoyer fichiers temporaires"
@@ -70,6 +72,13 @@ docker-build:
 		docker build -t canicoif-app .; \
 	fi
 	@echo "✅ Image Docker construite!"
+
+# Version de la prochaine image, lue par docker-build dans frontend/package.json (docker-build passe ensuite au patch suivant).
+# Ni commit, ni tag git, ni publication.
+version-minor version-major:
+	@cd frontend && old=$$(node -p "require('./package.json').version") && \
+	npm version $(@:version-%=%) --no-git-tag-version >/dev/null && \
+	echo "🏷️  Version $$old → $$(node -p "require('./package.json').version") (publiée au prochain make docker-build)"
 
 docker-up:
 	@echo "🐳 Lancement avec Docker Compose..."
