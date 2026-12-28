@@ -36,6 +36,9 @@ async function seed(backend) {
     { animalId: mina._id, title: 'Mina (Leroy) - Caniche', comment: 'Tonte', tarif: 40, ...slot(0, 8, 30, 90) },
     { title: 'Pause', ...slot(1, 12, 0, 60) },
   ]);
+
+  // Older entries, for a log of several pages
+  await model('AuditLog').insertMany(Array.from({ length: 401 }, (_, i) => ({ at: new Date(Date.now() - (i + 24) * 3600_000), action: 'login.password', username: 'marie' })));
 }
 
 module.exports = { seed, PASSWORD };

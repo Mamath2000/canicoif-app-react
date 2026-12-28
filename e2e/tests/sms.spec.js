@@ -94,7 +94,10 @@ test('paramètres : aperçu du message, champ inconnu, enregistrement', async ({
   await expect(page.getByText(/11 caractères, 1 SMS/)).toBeVisible();
   await message.fill(before);
   await page.getByLabel('SMS par mois').fill('120');
+  // The button is also disabled while saving: only the answer tells that the page can be left
+  const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/settings') && r.ok());
   await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await saved;
   await expect(page.getByRole('button', { name: 'Enregistrer' })).toBeDisabled();
   await page.goto('/rappels');
   await expect(page.getByText('120', { exact: true })).toBeVisible();
