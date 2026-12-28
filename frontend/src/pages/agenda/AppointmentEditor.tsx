@@ -37,6 +37,8 @@ type Props = {
   onDirty: (dirty: boolean) => void;
 };
 
+// Very short screen: tighter spacing, so that the panel of a computer has no scroll bar
+const VERY_SHORT = '@media (min-width: 900px) and (max-height: 640px)';
 const COLUMNS = { display: 'grid', gap: '8px 10px' };
 
 // Creation and change of an appointment: side panel on a computer, whole screen on a phone
@@ -153,7 +155,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
           <Typography variant="h1" sx={{ fontSize: 19 }}>{appointment ? 'Rendez-vous' : 'Nouveau rendez-vous'}</Typography>
         </Box>
       )}
-      <Box sx={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', p: '16px', display: 'flex', flexDirection: 'column', gap: phone ? '14px' : '12px', '@media (min-width: 900px) and (max-height: 700px)': { gap: '8px', py: '12px' } }}>
+      <Box sx={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', p: '16px', display: 'flex', flexDirection: 'column', gap: phone ? '14px' : '12px', '@media (min-width: 900px) and (max-height: 700px)': { gap: '8px', py: '12px' }, [VERY_SHORT]: { gap: '6px', py: '8px' } }}>
         {!phone && (
           <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
             <Box sx={{ minWidth: 0 }}>
@@ -197,7 +199,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
         </Box>
         <FormControlLabel sx={{ m: 0, minHeight: 44 }} control={<Checkbox checked={form.highlight} onChange={(e) => change({ highlight: e.target.checked })} sx={{ ml: '-9px' }} />} label="Mettre en avant" />
         {error && <Alert severity="error">{error}</Alert>}
-        {animalId && !phone && (reminder || contact) && <Box sx={{ borderTop: `1px solid ${colors.line}`, borderBottom: `1px solid ${colors.line}`, py: '12px' }}>{reminder || contact}{client && <OtherMobiles client={client} />}</Box>}
+        {animalId && !phone && (reminder || contact) && <Box sx={{ borderTop: `1px solid ${colors.line}`, borderBottom: `1px solid ${colors.line}`, py: '12px', [VERY_SHORT]: { py: '8px' } }}>{reminder || contact}{client && <OtherMobiles client={client} />}</Box>}
         {phone && reminder && <Box sx={{ bgcolor: '#fff', border: `1px solid ${colors.line}`, borderRadius: '12px', p: '14px' }}>{reminder}</Box>}
         {animalId && (
           <Box sx={{ borderTop: { xs: `1px solid ${colors.line}`, md: 0 }, pt: { xs: '12px', md: 0 }, display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -220,7 +222,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
           </Box>
         )}
       </Box>
-      <Box sx={{ flex: 'none', bgcolor: '#fff', borderTop: phone ? `1px solid ${colors.line}` : 0, p: phone ? '12px 16px max(20px, env(safe-area-inset-bottom))' : '14px 16px', display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+      <Box sx={{ flex: 'none', bgcolor: '#fff', borderTop: phone ? `1px solid ${colors.line}` : 0, p: phone ? '12px 16px max(20px, env(safe-area-inset-bottom))' : '14px 16px', display: 'flex', justifyContent: 'space-between', gap: '10px', [VERY_SHORT]: { py: '8px' } }}>
         {appointment
           ? <Button color="error" sx={{ border: 0, flex: phone ? '1 1 0' : 'none', height: phone ? 50 : 44, px: '9px' }} onClick={() => setDeleting(true)}>Supprimer</Button>
           : <Button sx={{ flex: phone ? '1 1 0' : 'none', height: phone ? 50 : 44 }} onClick={onClose}>Annuler</Button>}

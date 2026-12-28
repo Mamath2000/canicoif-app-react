@@ -64,7 +64,7 @@ export default function RemindersPage() {
     if (state === 'todo') {
       return (
         <Checkbox
-          checked={!unticked.includes(client._id)} slotProps={{ input: { 'aria-label': `Sélectionner ${rowTitle(row)}` } }}
+          checked={!unticked.includes(client._id)} sx={{ p: '10px' }} slotProps={{ input: { 'aria-label': `Sélectionner ${rowTitle(row)}` } }}
           onChange={(e) => setUnticked((ids) => (e.target.checked ? ids.filter((id) => id !== client._id) : [...ids, client._id]))}
         />
       );
