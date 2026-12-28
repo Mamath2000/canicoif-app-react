@@ -2,10 +2,13 @@
 const crypto = require('node:crypto');
 const path = require('node:path');
 
-const MONGO_URI = process.env.E2E_MONGO_URI || `mongodb://localhost:27017/canicoif-e2e-${process.env.E2E_PORT || 4173}-test`;
-if (!/\/[^/?]+-test(\?|$)/.test(MONGO_URI)) throw new Error('E2E_MONGO_URI: the database name must end with "-test"');
+const PORT = process.env.E2E_PORT || 4173;
+const BASE_URI = process.env.E2E_MONGO_URI || 'mongodb://localhost:27017/canicoif-e2e-test';
+if (!/\/[^/?]+-test(\?|$)/.test(BASE_URI)) throw new Error('E2E_MONGO_URI: the database name must end with "-test"');
+// One database per server: "canicoif-e2e-4173-test"
+const MONGO_URI = BASE_URI.replace(/-test(?=\?|$)/, `-${PORT}-test`);
 process.env.TOTP_ENC_KEY = crypto.randomBytes(32).toString('hex');
-process.env.APP_ORIGIN = `http://localhost:${process.env.E2E_PORT || 4173}`;
+process.env.APP_ORIGIN = `http://localhost:${PORT}`;
 process.env.TRUST_PROXY = '';
 
 const backend = path.join(__dirname, '../backend');
@@ -17,5 +20,5 @@ const { seed } = require('./seed');
   await mongoose.connection.dropDatabase();
   const app = require(path.join(backend, 'app.js'));
   await seed(backend);
-  app.listen(process.env.E2E_PORT || 4173);
+  app.listen(PORT);
 })();
