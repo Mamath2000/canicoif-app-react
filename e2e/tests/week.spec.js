@@ -67,6 +67,40 @@ test('créneau sélectionné à la souris : heures reprises', async ({ page }) =
   await expect(form(page).getByLabel('Fin')).toHaveValue('16:45');
 });
 
+test("RDV pris depuis une fiche client : un clic dans l'agenda le place, animal et saisie gardés", async ({ page }) => {
+  await page.goto(`/agenda?date=${weekDay(0)}`);
+  await event(page, 'Mina · Leroy').click();
+  await form(page).getByRole('link', { name: 'Ouvrir la fiche client' }).click();
+  await page.getByRole('button', { name: 'Prendre rendez-vous' }).click();
+  await expect(form(page).getByRole('heading', { name: /Mina/ })).toBeVisible();
+  await form(page).getByLabel('Activité').fill('Bain sec');
+  // Another week, then two clicks: the last one wins
+  const [wednesday, thursday, friday] = [await column(page, 2), await column(page, 3), await column(page, 4)];
+  const week = page.getByRole('heading', { level: 1 });
+  const shown = await week.textContent();
+  await page.getByRole('button', { name: 'Semaine suivante' }).click();
+  await expect(week).not.toHaveText(shown);
+  await expect(form(page).getByLabel('Activité')).toHaveValue('Bain sec');
+  for (const [{ x, y }, start, end] of [[thursday(10), '10:00', '11:00'], [friday(14), '14:00', '15:00']]) {
+    await page.mouse.click(x, y);
+    await expect(form(page).getByLabel('Début')).toHaveValue(start);
+    await expect(form(page).getByLabel('Fin')).toHaveValue(end);
+    await expect(form(page).getByRole('heading', { name: /Mina/ })).toBeVisible();
+    await expect(form(page).getByLabel('Activité')).toHaveValue('Bain sec');
+  }
+  await form(page).getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(form(page)).toBeHidden();
+  await expect(event(page, 'Bain sec')).toContainText('Mina · Leroy');
+  await expect(event(page, 'Bain sec')).toContainText('14:00');
+
+  // "Nouveau RDV" starts again from an empty form
+  await page.mouse.click(wednesday(9).x, wednesday(9).y);
+  await form(page).getByLabel('Titre').fill('Pause');
+  await page.getByRole('button', { name: 'Nouveau RDV' }).click();
+  await page.getByRole('dialog', { name: 'Abandonner la saisie ?' }).getByRole('button', { name: 'Abandonner' }).click();
+  await expect(form(page).getByLabel('Titre')).toHaveValue('');
+});
+
 test('agenda sans barre de défilement, panneau fermé ou ouvert', async ({ page }) => {
   for (const [width, height] of [[1280, 600], [1366, 650], [1440, 900], [1920, 950]]) {
     await page.setViewportSize({ width, height });

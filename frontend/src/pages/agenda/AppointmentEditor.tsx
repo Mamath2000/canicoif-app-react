@@ -70,6 +70,13 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
     onDirty(true);
   };
 
+  // New appointment placed elsewhere in the agenda: only the date and hours change
+  const [placed, setPlaced] = useState(slot);
+  if (!appointment && (slot.day !== placed.day || slot.start !== placed.start || slot.end !== placed.end)) {
+    setPlaced(slot);
+    setForm((f) => ({ ...f, ...slot }));
+  }
+
   // Usual activity and price of the animal, for a new choice of animal
   const [prefilledFor, setPrefilledFor] = useState(appointment?.animalId || null);
   if (file && file._id !== prefilledFor) {
