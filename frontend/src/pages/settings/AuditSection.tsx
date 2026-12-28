@@ -11,11 +11,13 @@ import { useFetch } from '../../api/useFetch';
 import { formatInstant } from '../../lib/time';
 import Card from '../../ui/Card';
 import Field from '../../ui/Field';
+import { usePhone } from '../../ui/usePhone';
 import { AUDIT_ACTIONS, AUDIT_TYPES } from './audit';
 
 type Entry = { _id: string; at: string; username: string; action: string; target?: string; fields?: string[]; ip?: string };
 
 export default function AuditSection() {
+  const phone = usePhone();
   const [type, setType] = useState('');
   const [page, setPage] = useState(1);
   const { data, error } = useFetch<{ entries: Entry[]; totalPages: number }>(`/api/audit?${new URLSearchParams({ page: String(page), ...(type && { type }) })}`, { keep: true, failure: "Le journal n'a pas été chargé." });
@@ -42,7 +44,12 @@ export default function AuditSection() {
           </Table>
         </Box>
       )}
-      {data && data.totalPages > 1 && <Pagination count={data.totalPages} page={page} onChange={(_, value) => setPage(value)} sx={{ mt: 2 }} />}
+      {data && data.totalPages > 1 && (
+        <Pagination
+          count={data.totalPages} page={page} onChange={(_, value) => setPage(value)} siblingCount={phone ? 0 : 1}
+          sx={{ mt: 2, ...(phone && { '& .MuiPaginationItem-root': { minWidth: 40, height: 44, lineHeight: '44px', borderRadius: '22px', m: 0, p: 0 } }) }}
+        />
+      )}
     </Card>
   );
 }
