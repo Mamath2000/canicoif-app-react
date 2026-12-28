@@ -334,6 +334,12 @@ test('API : mobile normalisé, mode par défaut des nouveaux clients, mode contr
   assert.equal((await api.call('GET', '/api/search?q=06 39 98 00 42', { as: marie })).data.total, 1);
 });
 
+test('plusieurs mobiles : un seul SMS, au numéro principal', async () => {
+  await booking({ mobile: '+33639980071', mobileLabel: 'Mme', autresMobiles: [{ label: 'M.', numero: '+33639980072' }] });
+  await tickAt(at(5, 15, 0));
+  assert.deepEqual(sent.map((s) => s.to), ['+33639980071']);
+});
+
 test('API : réglages contrôlés, aperçu réservé à l\'admin', async () => {
   const save = (body) => api.call('POST', '/api/settings', { as: admin, body });
   for (const body of [{ smsTime: '7:00' }, { smsTime: '21:00' }, { smsTime: '15:60' }, { smsMonday: 'x' }, { smsDefaultMode: 'x' }, { smsMonthlyCap: -1 }, { smsMonthlyCap: 1.5 }, { smsTemplate: '{x}' }, { smsAuto: 'oui' }]) {

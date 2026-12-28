@@ -9,7 +9,11 @@ const ClientSchema = new mongoose.Schema({
     ville: String
   },
   tel: String,
+  // Main mobile: called first, and the only one that receives the SMS reminders
   mobile: String,
+  mobileLabel: String, // "M.", "Mme"… empty: "Mobile 1"
+  // No default: a client without other mobiles has no such field
+  autresMobiles: { type: [{ _id: false, label: String, numero: { type: String, required: true } }], default: undefined },
   email: String,
   commentaire: String,
   // SMS reminders: automatic, on demand (also when missing) or never

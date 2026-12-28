@@ -2,6 +2,7 @@
 const express = require('express');
 const Client = require('../models/Client');
 const Animal = require('../models/Animal');
+const { withPhone } = require('../utils/phone');
 const { looseRegex, startRegex, phoneRegex, phoneSearchText, searchRegex } = require('../utils/text');
 const router = express.Router();
 
@@ -9,7 +10,7 @@ const PAGE_SIZE = 30;
 
 // Clients matching one word, on their own fields or through one of their animals
 async function clientsMatching(term, phone, animalFilter) {
-  if (phone) return Client.find({ $or: [{ mobile: phone }, { tel: phone }] }).distinct('_id');
+  if (phone) return Client.find(withPhone(phone)).distinct('_id');
   const word = looseRegex(term);
   const [own, viaAnimals] = await Promise.all([
     Client.find({ $or: [{ nom: word }, { prenom: word }] }).distinct('_id'),
@@ -50,7 +51,7 @@ router.get('/', async (req, res) => {
   const tel = textOf(req.query.tel);
   if (tel) {
     const number = phoneRegex(tel) || searchRegex(phoneSearchText(tel));
-    conditions.push({ $or: [{ mobile: number }, { tel: number }] });
+    conditions.push(withPhone(number));
   }
   if (req.query.archives !== 'true') conditions.push({ archive: { $ne: true } });
   const query = conditions.length ? { $and: conditions } : {};

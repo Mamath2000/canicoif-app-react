@@ -24,4 +24,10 @@ describe('animals and appointments', () => {
     expect(['48', '48,50', ' 48.5 € ', '', '-3', 'abc'].map(a.parsePrice)).toEqual([48, 48.5, 48.5, null, undefined, undefined]);
     expect(['0639980124', '+33639980124', '123'].map(a.phoneText)).toEqual(['06 39 98 01 24', '06 39 98 01 24', '123']);
   });
+  it('names the mobiles, main one first', () => {
+    const text = (client: Parameters<typeof a.mobilesOf>[0]) => a.mobilesOf(client).map(a.labelledPhone);
+    expect(text({})).toEqual([]);
+    expect(text({ mobile: '+33639980011' })).toEqual(['06 39 98 00 11']);
+    expect(text({ mobile: '+33639980011', mobileLabel: 'Mme', autresMobiles: [{ numero: '+33639980012' }] })).toEqual(['Mme : 06 39 98 00 11', 'Mobile 2 : 06 39 98 00 12']);
+  });
 });

@@ -10,9 +10,10 @@ import MenuItem from '@mui/material/MenuItem';
 import { api, emit, errorMessage } from '../../api/client';
 import { useFetch } from '../../api/useFetch';
 import { colors } from '../../app/theme';
-import { ageText, behaviourTone, clientName, describeAnimal, phoneLink, phoneText, priceText } from '../../lib/animals';
+import { ageText, behaviourTone, clientName, describeAnimal, labelledPhone, mobilesOf, phoneLink, phoneText, priceText } from '../../lib/animals';
 import { monthName, parisDay } from '../../lib/time';
 import Card from '../../ui/Card';
+import OtherMobiles from '../../ui/OtherMobiles';
 import Icon, { type IconName } from '../../ui/Icon';
 import Page from '../../ui/Page';
 import SpeciesIcon from '../../ui/SpeciesIcon';
@@ -156,7 +157,8 @@ function Contact({ client, onBook, canBook }: { client: ClientFile; onBook: (eve
         <ButtonBase onClick={onBook} disabled={!canBook} sx={{ ...action, '&.Mui-disabled': { opacity: 0.5 } }}><Icon name="plus" size={20} />Rendez-vous</ButtonBase>
       </Box>
       <Card sx={{ display: 'flex', flexDirection: 'column', gap: '4px', color: colors.muted, overflowWrap: 'anywhere' }}>
-        <Box sx={{ fontSize: 17, fontWeight: 700, color: colors.text }}>{phoneText(main) || 'Sans téléphone'}</Box>
+        <Box sx={{ fontSize: 17, fontWeight: 700, color: colors.text }}>{client.mobile ? labelledPhone(mobilesOf(client)[0]) : phoneText(main) || 'Sans téléphone'}</Box>
+        <OtherMobiles client={client} />
         {client.mobile && client.tel && <Box component="a" href={`tel:${phoneLink(client.tel)}`} sx={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>Fixe : {phoneText(client.tel)}</Box>}
         {client.email && <Box component="a" href={`mailto:${client.email}`} sx={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>{client.email}</Box>}
         {address && <span>{address}</span>}

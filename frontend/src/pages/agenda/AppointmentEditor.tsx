@@ -11,12 +11,13 @@ import { api, emit, errorMessage, newId } from '../../api/client';
 import type { Animal, AnimalWithClient, Appointment, Client } from '../../api/types';
 import { useFetch } from '../../api/useFetch';
 import { colors } from '../../app/theme';
-import { ageText, animalLabel, behaviourTone, clientName, defaultTitle, describeAnimal, isDefaultTitle, isNotable, parsePrice, phoneLink, phoneText, priceInput, priceText } from '../../lib/animals';
+import { ageText, animalLabel, behaviourTone, clientName, defaultTitle, describeAnimal, isDefaultTitle, isNotable, labelledPhone, mobilesOf, parsePrice, phoneLink, phoneText, priceInput, priceText } from '../../lib/animals';
 import { CLOSING, slotError, STEP, type Slot } from '../../lib/schedule';
 import { durationText, minutesOf, parisDay, parisTime, shortDate, timeOf, toInstant } from '../../lib/time';
 import Confirm from '../../ui/Confirm';
 import Field from '../../ui/Field';
 import Icon from '../../ui/Icon';
+import OtherMobiles from '../../ui/OtherMobiles';
 import Tag from '../../ui/Tag';
 import { usePhone } from '../../ui/usePhone';
 import AnimalPicker from './AnimalPicker';
@@ -128,7 +129,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
       <Box sx={{ color: colors.muted }}>
         <div>{clientName(client)}</div>
-        <div>{mobile ? phoneText(mobile) : 'Sans téléphone'}</div>
+        <div>{client.mobile ? labelledPhone(mobilesOf(client)[0]) : phoneText(mobile) || 'Sans téléphone'}</div>
       </Box>
       {!phone && mobile && <Button component="a" href={`tel:${phoneLink(mobile)}`}><Icon name="phone" />Appeler</Button>}
     </Box>
@@ -157,7 +158,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
         )}
         {phone && animal && (
           <Box sx={{ bgcolor: '#fff', border: `1px solid ${colors.line}`, borderRadius: '12px', p: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-            <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 700, fontSize: 17 }}>{heading}</Typography>{identity}</Box>
+            <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 700, fontSize: 17 }}>{heading}</Typography>{identity}{client && <OtherMobiles client={client} />}</Box>
             {mobile && (
               <Box component="a" href={`tel:${phoneLink(mobile)}`} aria-label={`Appeler ${client ? clientName(client) : ''}`} sx={{ width: 50, height: 50, borderRadius: '25px', bgcolor: colors.success, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
                 <Icon name="phone" size={22} />
@@ -189,7 +190,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
         </Box>
         <FormControlLabel sx={{ m: 0, minHeight: 44 }} control={<Checkbox checked={form.highlight} onChange={(e) => change({ highlight: e.target.checked })} sx={{ ml: '-9px' }} />} label="Mettre en avant" />
         {error && <Alert severity="error">{error}</Alert>}
-        {animalId && !phone && (reminder || contact) && <Box sx={{ borderTop: `1px solid ${colors.line}`, borderBottom: `1px solid ${colors.line}`, py: '12px' }}>{reminder || contact}</Box>}
+        {animalId && !phone && (reminder || contact) && <Box sx={{ borderTop: `1px solid ${colors.line}`, borderBottom: `1px solid ${colors.line}`, py: '12px' }}>{reminder || contact}{client && <OtherMobiles client={client} />}</Box>}
         {phone && reminder && <Box sx={{ bgcolor: '#fff', border: `1px solid ${colors.line}`, borderRadius: '12px', p: '14px' }}>{reminder}</Box>}
         {animalId && (
           <Box sx={{ borderTop: { xs: `1px solid ${colors.line}`, md: 0 }, pt: { xs: '12px', md: 0 }, display: 'flex', flexDirection: 'column', gap: '6px' }}>

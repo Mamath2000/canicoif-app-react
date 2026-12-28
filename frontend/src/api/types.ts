@@ -12,7 +12,10 @@ export type Client = {
   prenom?: string;
   adresse?: { rue?: string; codePostal?: string; ville?: string };
   tel?: string;
+  // Main mobile, the one that receives the reminders
   mobile?: string;
+  mobileLabel?: string;
+  autresMobiles?: { label?: string; numero: string }[];
   email?: string;
   commentaire?: string;
   archive?: boolean;

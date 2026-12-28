@@ -7,15 +7,14 @@ const { pick, changedFields, CLIENT_FIELDS } = require('../utils/pick');
 const { audit } = require('../utils/audit');
 const { createOnce } = require('../utils/createOnce');
 const { searchRegex, phoneSearchText, phoneRegex, compactPhone } = require('../utils/text');
-const { toE164 } = require('../utils/phone');
+const { mobileFields, withPhone } = require('../utils/phone');
 const GlobalSettings = require('../models/GlobalSettings');
 const Reminder = require('../models/Reminder');
 
-// Champs écrits par l'API ; numéros sans séparateurs, mobile au format international (+336…) pour les SMS
+// Champs écrits par l'API ; numéros sans séparateurs, mobiles au format international (+336…) pour les SMS
 function clientFields(body) {
-  const fields = pick(body, CLIENT_FIELDS);
+  const fields = mobileFields(pick(body, CLIENT_FIELDS));
   if ('tel' in fields) fields.tel = compactPhone(fields.tel);
-  if ('mobile' in fields) fields.mobile = toE164(fields.mobile);
   return fields;
 }
 
@@ -42,7 +41,7 @@ router.get("/", async (req, res) => {
   if (req.query.nom) query.nom = searchRegex(req.query.nom);
   if (req.query.tel) {
     const phone = phoneRegex(String(req.query.tel)) || searchRegex(phoneSearchText(req.query.tel));
-    query.$or = [{ tel: phone }, { mobile: phone }];
+    Object.assign(query, withPhone(phone));
   }
 
   // Filtrage sur l'archivage (nouvelle logique : exclureArchives comme pour animaux)

@@ -7,7 +7,7 @@ import type { Client } from '../../api/types';
 import Card from '../../ui/Card';
 import LeaveGuard from '../../ui/LeaveGuard';
 import ClientFields from './ClientFields';
-import { clientBody, clientErrors, clientForm, type ClientForm } from './forms';
+import { clientBody, clientErrors, clientForm, sameField, type ClientForm } from './forms';
 
 // Contact details, always editable on a computer. The buttons appear with the first change.
 export default function ContactCard({ client }: { client: Client }) {
@@ -17,8 +17,10 @@ export default function ContactCard({ client }: { client: Client }) {
   const [saving, setSaving] = useState(false);
   const saved = clientForm(client);
   const form = { ...saved, ...changes };
-  const dirty = (Object.keys(changes) as (keyof ClientForm)[]).some((key) => form[key] !== saved[key]);
+  const dirty = (Object.keys(changes) as (keyof ClientForm)[]).some((key) => !sameField(form[key], saved[key]));
   const errors = dirty ? clientErrors(form) : {};
+  // Back to what is stored: later changes made on another device show up
+  if (!dirty && Object.keys(changes).length) setChanges({});
 
   const dirtyRef = useRef(false);
   useEffect(() => { dirtyRef.current = dirty; }, [dirty]);
@@ -30,7 +32,10 @@ export default function ContactCard({ client }: { client: Client }) {
     setSaving(true);
     setError('');
     try {
-      await api.put(`/api/clients/${client._id}`, clientBody(form));
+      const { data } = await api.put<Client>(`/api/clients/${client._id}`, clientBody(form));
+      // As the server stored it (numbers, empty lines), except what was typed meanwhile
+      const stored = clientForm(data);
+      setChanges((c) => ({ ...stored, ...Object.fromEntries(Object.entries(c).filter(([key, value]) => value !== changes[key as keyof ClientForm])) }));
       emit('changed');
     } catch (err) {
       setError(errorMessage(err, "Le client n'a pas été enregistré."));
