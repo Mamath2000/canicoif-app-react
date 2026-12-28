@@ -12,7 +12,9 @@ MongoDB locale.
 
 React (TypeScript, Vite, MUI) + Express + MongoDB, sessions en base et double authentification. Distribuée en image Docker
 (`mathmath350/canicoif`) ; [`docker-compose.yml`](docker-compose.yml) donne un déploiement type
-(secret `TOTP_ENC_KEY` à fournir dans `canicoif.env`).
+avec MongoDB 9 et authentification (secrets à fournir dans `canicoif.env` et `mongo.env`, contenu décrit en tête du fichier).
+Un `mongo-data` d'une version plus ancienne ne démarre pas avec ce compose : faire un dump, repartir d'un `mongo-data` vide,
+puis restaurer.
 
 ## Développement
 
@@ -39,7 +41,7 @@ développement distante : `ssh -L 5173:localhost:5173 <serveur>`, puis `http://l
 | `TOTP_ENC_KEY` | chiffre les secrets de double authentification : `openssl rand -hex 32`. Sans elle, la 2FA n'est pas proposée ; dès qu'un compte l'a activée, l'app refuse de démarrer sans cette clé. À sauvegarder |
 | `APP_ORIGIN` | adresse de l'app dans le navigateur (`https://…`), à laquelle les clés d'accès sont liées. Vide : pas de clés d'accès |
 | `COOKIE_SECURE` | `false` : accepte une connexion en HTTP simple, **pour le développement seulement** |
-| `MONGO_URI` | base MongoDB |
+| `MONGO_URI` | base MongoDB, avec le compte de l'app : `mongodb://<compte>:<mot de passe>@mongo:27017/canicoif?authSource=admin` |
 | `TRUST_PROXY` | adresses des reverse proxies dont `X-Forwarded-For` est accepté (défaut `192.168.100.180`, vide = aucun) |
 | `TEST_BANNER` | `true` : bandeau « VERSION DE TEST » ; l'app refuse alors de démarrer avec un vrai fournisseur de SMS |
 | `SMS_PROVIDER` | fournisseur des rappels SMS : `log` (défaut, **envois simulés**, rien ne part) ou `ovh` (envois réels) |

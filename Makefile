@@ -3,6 +3,8 @@ MONGO_CONTAINER ?= mongodb
 # Production : conteneur "mongo" du CT Proxmox 174 (PROD_SSH = nœud qui héberge le CT)
 PROD_SSH ?= pve2.lo
 PROD_CT ?= 174
+# Compte admin lu dans l'environnement du conteneur mongo ; vide tant que la base est sans authentification
+PROD_AUTH = \$${MONGO_INITDB_ROOT_USERNAME:+-u \$$MONGO_INITDB_ROOT_USERNAME -p \$$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin}
 
 HOMELAB ?= $(HOME)/homelab
 PREPROD_REFRESH = $(HOMELAB)/sites/canicoif/canicoif-app/scripts/preprod-refresh.sh
@@ -150,7 +152,7 @@ db-pull:
 	[ -n "$$mobile" ] || { echo "❌ DB_PULL_MOBILE absent de backend/.env, ou pas un mobile français (06/07)"; exit 1; }; \
 	mkdir -p backup;dump=backup/prod-$$(date +%Y%m%d-%H%M%S).archive.gz; \
 	echo "⬇️  Dump de la production (ct-$(PROD_CT) via $(PROD_SSH)) dans $$dump..."; \
-	ssh $(PROD_SSH) "pct exec $(PROD_CT) -- docker exec mongo mongodump --quiet --db canicoif --archive --gzip" > "$$dump"; \
+	ssh $(PROD_SSH) "pct exec $(PROD_CT) -- docker exec mongo sh -c 'mongodump --quiet $(PROD_AUTH) --db canicoif --archive --gzip'" > "$$dump"; \
 	gzip -t "$$dump"; \
 	echo "♻️  Remplacement de la base locale $$db..."; \
 	docker exec $(MONGO_CONTAINER) mongosh --quiet "$$db" --eval 'db.dropDatabase()' >/dev/null; \

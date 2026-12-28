@@ -1,6 +1,10 @@
 # Déploiement type (même structure que la prod) :
-#   - secret dans canicoif.env, non versionné : TOTP_ENC_KEY=<openssl rand -hex 32>
-#     À sauvegarder : sans cette clé, l'app ne redémarre plus dès qu'un compte a activé la double authentification
+#   - secrets dans deux fichiers non versionnés, à sauvegarder (mots de passe : openssl rand -hex 24) :
+#     mongo.env     MONGO_INITDB_ROOT_USERNAME=admin, MONGO_INITDB_ROOT_PASSWORD=…, MONGO_APP_USERNAME=canicoif, MONGO_APP_PASSWORD=…
+#                   (une variable par ligne)
+#     canicoif.env  MONGO_URI=mongodb://canicoif:<MONGO_APP_PASSWORD>@mongo:27017/canicoif?authSource=admin
+#                   TOTP_ENC_KEY=<openssl rand -hex 32> : absente, la double authentification n'est pas proposée ; perdue,
+#                   l'app ne redémarre plus dès qu'un compte l'a activée
 #   - `docker compose up -d` utilise l'image publiée ; `docker compose up -d --build` la construit depuis ce dossier
 #   - MongoDB n'est pas publié sur l'hôte : seule l'app y accède, par le réseau Docker du projet
 services:
@@ -14,11 +18,8 @@ services:
     restart: always
     ports:
       - "8000:8000"
-    env_file:
-      - path: canicoif.env
-        required: false   # sans TOTP_ENC_KEY, la double authentification n'est pas proposée
+    env_file: canicoif.env
     environment:
-      - MONGO_URI=mongodb://mongo:27017/canicoif
       - ANIMAUX_LIMIT=18
       - CLIENTS_LIMIT=18
       - TEST_BANNER=false
@@ -33,7 +34,18 @@ services:
 
   mongo:
     container_name: mongo
-    image: mongo:8.2.7
+    image: mongo:9.0.9
+    env_file: mongo.env            # MONGO_INITDB_ROOT_* : active aussi --auth
+    configs:
+      - source: mongo-app-user     # compte de l'app, créé au premier démarrage sur un mongo-data vide
+        target: /docker-entrypoint-initdb.d/app-user.js
     volumes:
       - ./mongo-data:/data/db
     restart: always
+
+configs:
+  mongo-app-user:
+    content: |
+      db.getSiblingDB("admin").createUser({
+        user: process.env.MONGO_APP_USERNAME, pwd: process.env.MONGO_APP_PASSWORD,
+        roles: [{ role: "readWrite", db: "canicoif" }] });

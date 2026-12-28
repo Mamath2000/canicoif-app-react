@@ -47,6 +47,7 @@ coverage/
 *.db
 # Secrets du déploiement docker compose
 canicoif.env
+mongo.env
 
 # Dumps de la base de production (make db-pull)
 backup/
