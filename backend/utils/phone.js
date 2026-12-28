@@ -21,4 +21,30 @@ function phoneKind(value) {
   return /^\+[1-9]\d{6,14}$/.test(number) ? 'foreign' : 'invalid';
 }
 
-module.exports = { toE164, toNational, phoneKind };
+// Query of the clients who have this number (text or RegExp), main or not
+const withPhone = (number) => ({ $or: [{ mobile: number }, { tel: number }, { 'autresMobiles.numero': number }] });
+
+const MAX_OTHER_MOBILES = 5;
+const labelOf = (value) => (typeof value === 'string' && value.trim().slice(0, 30)) || undefined;
+
+// Mobiles of a client as sent by the front end, ready to be stored. Lines without a number are dropped.
+// If the main mobile was cleared, the first of the others takes its place.
+function mobileFields(fields) {
+  const out = { ...fields };
+  if ('mobile' in out) out.mobile = toE164(out.mobile);
+  if ('mobileLabel' in out) out.mobileLabel = labelOf(out.mobileLabel);
+  if (!('autresMobiles' in out)) return out;
+  if (!Array.isArray(out.autresMobiles)) throw new Error('Mobiles invalides');
+  const others = out.autresMobiles
+    .map((other) => ({ label: labelOf(other?.label), numero: typeof other?.numero === 'string' ? toE164(other.numero) : '' }))
+    .filter(({ numero }) => numero);
+  if (others.length && 'mobile' in out && !out.mobile) {
+    const { label, numero } = others.shift();
+    Object.assign(out, { mobile: numero, mobileLabel: label });
+  }
+  if (others.length > MAX_OTHER_MOBILES) throw new Error(`${MAX_OTHER_MOBILES + 1} mobiles au maximum`);
+  out.autresMobiles = others.length ? others : undefined;
+  return out;
+}
+
+module.exports = { toE164, toNational, phoneKind, withPhone, mobileFields };

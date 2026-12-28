@@ -42,6 +42,10 @@ LibreOffice ou Google Sheets : chaque information arrive dans sa colonne. La pre
 3. L'activité et le tarif habituels de l'animal sont repris ; ils restent modifiables pour ce rendez-vous.
 4. **Enregistrer**.
 
+Tant que le nouveau rendez-vous n'est pas enregistré, un clic ou un clic-glisser ailleurs dans l'agenda, même dans une autre
+semaine, change sa date et ses heures : l'animal et la saisie sont gardés. Pratique aussi pour un rendez-vous pris depuis
+une [fiche client](./clients-animaux.md#fiche-client). **Nouveau RDV** repart d'un formulaire vide.
+
 Un rendez-vous peut aussi rester libre, avec un simple titre : pause, fournisseur, rendez-vous personnel.
 
 ![Détail d'un rendez-vous](./img/Canicoif-RDV.png)

@@ -45,6 +45,34 @@ test('téléphone : enregistré sans séparateurs, retrouvé quelle que soit la 
   assert.equal(updated.data.mobile, '+33700555120');
 });
 
+test('plusieurs mobiles : libellés, recherche, principal effacé, saisie contrôlée', async () => {
+  const { data } = await api.call('POST', '/api/clients', {
+    as: token, body: { nom: 'Couple', mobile: '06 39 98 00 11', mobileLabel: ' Mme ', autresMobiles: [{ label: 'M.', numero: '06.39.98.00.12', x: 1 }, { numero: ' ' }] },
+  });
+  assert.deepEqual([data.mobile, data.mobileLabel, data.autresMobiles], ['+33639980011', 'Mme', [{ label: 'M.', numero: '+33639980012' }]]);
+  assert.equal((await search('/api/clients', { tel: '06 39 98 00 12' }))[0].nom, 'Couple');
+  for (const query of ['q', 'tel']) assert.equal((await search('/api/search', { [query]: '0639980012' })).clients[0]?.nom, 'Couple', query);
+
+  const put = (body) => api.call('PUT', `/api/clients/${data._id}`, { as: token, body });
+  // A front end that does not know the other mobiles leaves them alone
+  assert.equal((await put({ mobile: '0639980013' })).data.autresMobiles.length, 1);
+  // The main one is cleared: the next one takes its place, and the field goes away
+  const promoted = (await put({ mobile: '', mobileLabel: '', autresMobiles: [{ label: 'M.', numero: '0639980012' }] })).data;
+  assert.deepEqual([promoted.mobile, promoted.mobileLabel, promoted.autresMobiles], ['+33639980012', 'M.', undefined]);
+  for (const autresMobiles of ['x', { numero: '1' }, Array(6).fill({ numero: '0639980012' })]) assert.equal((await put({ autresMobiles })).status, 400);
+
+  // Saving the same values changes nothing: no line in the log
+  const AuditLog = require('../models/AuditLog');
+  const before = await AuditLog.countDocuments();
+  const same = { mobile: '0639980012', mobileLabel: 'M.', autresMobiles: [{ label: 'Mme', numero: '0639980011' }] };
+  await put(same);
+  await put(same);
+  assert.equal(await AuditLog.countDocuments(), before + 1);
+  await put({ mobileLabel: 'M.', autresMobiles: [] });
+  await put({ mobileLabel: 'M.', autresMobiles: [] });
+  assert.equal(await AuditLog.countDocuments(), before + 2);
+});
+
 test('agenda : la semaine commence et finit à minuit, heure de Paris', async () => {
   const at = (iso) => Appointment.create({ title: iso, start: new Date(iso), end: new Date(Date.parse(iso) + 3600e3) });
   await at('2026-07-12T21:59:00Z'); // Sunday 23:59

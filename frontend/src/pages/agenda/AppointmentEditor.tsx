@@ -11,12 +11,13 @@ import { api, emit, errorMessage, newId } from '../../api/client';
 import type { Animal, AnimalWithClient, Appointment, Client } from '../../api/types';
 import { useFetch } from '../../api/useFetch';
 import { colors } from '../../app/theme';
-import { ageText, animalLabel, behaviourTone, clientName, defaultTitle, describeAnimal, isDefaultTitle, isNotable, parsePrice, phoneLink, phoneText, priceInput, priceText } from '../../lib/animals';
+import { ageText, animalLabel, behaviourTone, clientName, defaultTitle, describeAnimal, isDefaultTitle, isNotable, labelledPhone, mobilesOf, parsePrice, phoneLink, phoneText, priceInput, priceText } from '../../lib/animals';
 import { CLOSING, slotError, STEP, type Slot } from '../../lib/schedule';
 import { durationText, minutesOf, parisDay, parisTime, shortDate, timeOf, toInstant } from '../../lib/time';
 import Confirm from '../../ui/Confirm';
 import Field from '../../ui/Field';
 import Icon from '../../ui/Icon';
+import OtherMobiles from '../../ui/OtherMobiles';
 import Tag from '../../ui/Tag';
 import { usePhone } from '../../ui/usePhone';
 import AnimalPicker from './AnimalPicker';
@@ -36,6 +37,8 @@ type Props = {
   onDirty: (dirty: boolean) => void;
 };
 
+// Very short screen: tighter spacing, so that the panel of a computer has no scroll bar
+const VERY_SHORT = '@media (min-width: 900px) and (max-height: 640px)';
 const COLUMNS = { display: 'grid', gap: '8px 10px' };
 
 // Creation and change of an appointment: side panel on a computer, whole screen on a phone
@@ -68,6 +71,13 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
     setEdited(true);
     onDirty(true);
   };
+
+  // New appointment placed elsewhere in the agenda: only the date and hours change
+  const [placed, setPlaced] = useState(slot);
+  if (!appointment && (slot.day !== placed.day || slot.start !== placed.start || slot.end !== placed.end)) {
+    setPlaced(slot);
+    setForm((f) => ({ ...f, ...slot }));
+  }
 
   // Usual activity and price of the animal, for a new choice of animal
   const [prefilledFor, setPrefilledFor] = useState(appointment?.animalId || null);
@@ -128,7 +138,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
       <Box sx={{ color: colors.muted }}>
         <div>{clientName(client)}</div>
-        <div>{mobile ? phoneText(mobile) : 'Sans téléphone'}</div>
+        <div>{client.mobile ? labelledPhone(mobilesOf(client)[0]) : phoneText(mobile) || 'Sans téléphone'}</div>
       </Box>
       {!phone && mobile && <Button component="a" href={`tel:${phoneLink(mobile)}`}><Icon name="phone" />Appeler</Button>}
     </Box>
@@ -145,7 +155,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
           <Typography variant="h1" sx={{ fontSize: 19 }}>{appointment ? 'Rendez-vous' : 'Nouveau rendez-vous'}</Typography>
         </Box>
       )}
-      <Box sx={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', p: '16px', display: 'flex', flexDirection: 'column', gap: phone ? '14px' : '12px', '@media (min-width: 900px) and (max-height: 700px)': { gap: '8px', py: '12px' } }}>
+      <Box sx={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', p: '16px', display: 'flex', flexDirection: 'column', gap: phone ? '14px' : '12px', '@media (min-width: 900px) and (max-height: 700px)': { gap: '8px', py: '12px' }, [VERY_SHORT]: { gap: '6px', py: '8px' } }}>
         {!phone && (
           <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
             <Box sx={{ minWidth: 0 }}>
@@ -157,7 +167,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
         )}
         {phone && animal && (
           <Box sx={{ bgcolor: '#fff', border: `1px solid ${colors.line}`, borderRadius: '12px', p: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-            <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 700, fontSize: 17 }}>{heading}</Typography>{identity}</Box>
+            <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 700, fontSize: 17 }}>{heading}</Typography>{identity}{client && <OtherMobiles client={client} />}</Box>
             {mobile && (
               <Box component="a" href={`tel:${phoneLink(mobile)}`} aria-label={`Appeler ${client ? clientName(client) : ''}`} sx={{ width: 50, height: 50, borderRadius: '25px', bgcolor: colors.success, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
                 <Icon name="phone" size={22} />
@@ -189,7 +199,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
         </Box>
         <FormControlLabel sx={{ m: 0, minHeight: 44 }} control={<Checkbox checked={form.highlight} onChange={(e) => change({ highlight: e.target.checked })} sx={{ ml: '-9px' }} />} label="Mettre en avant" />
         {error && <Alert severity="error">{error}</Alert>}
-        {animalId && !phone && (reminder || contact) && <Box sx={{ borderTop: `1px solid ${colors.line}`, borderBottom: `1px solid ${colors.line}`, py: '12px' }}>{reminder || contact}</Box>}
+        {animalId && !phone && (reminder || contact) && <Box sx={{ borderTop: `1px solid ${colors.line}`, borderBottom: `1px solid ${colors.line}`, py: '12px', [VERY_SHORT]: { py: '8px' } }}>{reminder || contact}{client && <OtherMobiles client={client} />}</Box>}
         {phone && reminder && <Box sx={{ bgcolor: '#fff', border: `1px solid ${colors.line}`, borderRadius: '12px', p: '14px' }}>{reminder}</Box>}
         {animalId && (
           <Box sx={{ borderTop: { xs: `1px solid ${colors.line}`, md: 0 }, pt: { xs: '12px', md: 0 }, display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -212,7 +222,7 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
           </Box>
         )}
       </Box>
-      <Box sx={{ flex: 'none', bgcolor: '#fff', borderTop: phone ? `1px solid ${colors.line}` : 0, p: phone ? '12px 16px max(20px, env(safe-area-inset-bottom))' : '14px 16px', display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+      <Box sx={{ flex: 'none', bgcolor: '#fff', borderTop: phone ? `1px solid ${colors.line}` : 0, p: phone ? '12px 16px max(20px, env(safe-area-inset-bottom))' : '14px 16px', display: 'flex', justifyContent: 'space-between', gap: '10px', [VERY_SHORT]: { py: '8px' } }}>
         {appointment
           ? <Button color="error" sx={{ border: 0, flex: phone ? '1 1 0' : 'none', height: phone ? 50 : 44, px: '9px' }} onClick={() => setDeleting(true)}>Supprimer</Button>
           : <Button sx={{ flex: phone ? '1 1 0' : 'none', height: phone ? 50 : 44 }} onClick={onClose}>Annuler</Button>}

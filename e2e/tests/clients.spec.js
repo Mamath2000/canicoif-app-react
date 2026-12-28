@@ -130,6 +130,66 @@ test('coordonnées sur téléphone : fiche en lecture, modification, appel', asy
   await expect(page.locator('main')).toContainText('Vouillé');
 });
 
+test('plusieurs mobiles : libellés, numéro principal, recherche, retrait', async ({ page, isMobile }) => {
+  await createClient(page, 'Lefort');
+  const open = async () => {
+    if (!isMobile) return page.getByRole('form', { name: 'Coordonnées' });
+    await page.getByRole('button', { name: 'Modifier le client' }).click();
+    return page.getByRole('dialog', { name: 'Modifier le client' });
+  };
+  const save = async (form) => {
+    await form.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(form.getByRole('button', { name: 'Enregistrer' })).toBeHidden();
+  };
+  let form = await open();
+  await form.getByLabel('Libellé').fill('Mme');
+  await form.getByRole('button', { name: 'Ajouter un mobile' }).click();
+  await form.getByLabel('Libellé 2').fill('M.');
+  await form.getByLabel('Mobile 2', { exact: true }).fill('06 39 98 00 88');
+  await save(form);
+  if (isMobile) {
+    await expect(page.locator('main')).toContainText('Mme : 06 39 98 00 77');
+    await expect(page.getByRole('link', { name: 'M. : 06 39 98 00 88' })).toHaveAttribute('href', 'tel:+33639980088');
+  }
+  await page.reload();
+  form = await open();
+  await form.getByRole('radio', { name: 'Mobile 2 : numéro principal' }).click();
+  await expect(form.getByLabel('Mobile 1', { exact: true })).toHaveValue('06 39 98 00 88');
+  await save(form);
+  await expect(page.locator('main')).toContainText('Envoyés à M. : 06 39 98 00 88');
+
+  // Found with either number
+  await page.goto('/clients?tel=0639980077&nom=lefort');
+  await results(page).getByRole('link', { name: /Lefort/ }).click();
+  form = await open();
+  await form.getByRole('button', { name: 'Retirer le mobile 1' }).click();
+  await expect(form.getByLabel('Mobile', { exact: true })).toHaveValue('06 39 98 00 77');
+  await save(form);
+  await expect(page.locator('main')).not.toContainText('06 39 98 00 88');
+});
+
+test('numéros saisis sans espaces : mis en forme, puis enregistrés', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the phone uses a dialog, closed once saved');
+  await createClient(page, 'Vasseur');
+  const contact = page.getByRole('form', { name: 'Coordonnées' });
+  const saveButton = contact.getByRole('button', { name: 'Enregistrer' });
+  const mobile = contact.getByLabel('Mobile 2', { exact: true });
+  await contact.getByRole('button', { name: 'Ajouter un mobile' }).click();
+  await mobile.fill('0639980066');
+  await contact.getByLabel('Téléphone fixe').fill('0536490066');
+  await expect(mobile).toHaveValue('06 39 98 00 66');
+  await saveButton.click();
+  await expect(saveButton).toBeHidden();
+  await expect(contact.getByLabel('Téléphone fixe')).toHaveValue('05 36 49 00 66');
+  // Enter does not leave the field: the stored value comes back formatted. An empty line goes away.
+  await contact.getByRole('button', { name: 'Ajouter un mobile' }).click();
+  await mobile.fill('+33639980067');
+  await mobile.press('Enter');
+  await expect(saveButton).toBeHidden();
+  await expect(mobile).toHaveValue('06 39 98 00 67');
+  await expect(contact.getByLabel('Mobile 3')).toHaveCount(0);
+});
+
 test('RDV en cours de saisie : bouton retour confirmé', async ({ page }) => {
   await page.goto('/clients');
   await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Agenda' }).click();

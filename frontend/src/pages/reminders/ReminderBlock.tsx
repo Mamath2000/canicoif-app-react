@@ -4,7 +4,7 @@ import Typography from '@mui/material/Typography';
 import type { Client, RemindersOfDay } from '../../api/types';
 import { useFetch } from '../../api/useFetch';
 import { colors } from '../../app/theme';
-import { clientName, phoneLink, phoneText } from '../../lib/animals';
+import { clientName, labelledPhone, mobilesOf, phoneLink, phoneText } from '../../lib/animals';
 import { reminderTag } from '../../lib/reminders';
 import Icon from '../../ui/Icon';
 import Tag from '../../ui/Tag';
@@ -29,7 +29,7 @@ export default function ReminderBlock({ day, client, edited }: { day: string; cl
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, minHeight: 44 }}>
           <Box sx={{ color: colors.muted, minWidth: 0 }}>
             <div>{clientName(client)}</div>
-            <div>{number ? phoneText(number) : 'Sans téléphone'}</div>
+            <div>{client.mobile ? labelledPhone(mobilesOf(client)[0]) : phoneText(number) || 'Sans téléphone'}</div>
           </Box>
           {row?.state === 'unreachable' && number
             ? <Button component="a" href={`tel:${phoneLink(number)}`}><Icon name="phone" />Appeler</Button>

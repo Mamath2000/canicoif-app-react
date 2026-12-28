@@ -61,7 +61,15 @@ export default function AgendaPage() {
   // Another week, with the panel as it is
   const showDay = (date: string) => setParams((previous) => { previous.set('date', date); return previous; }, { replace: phone });
   const open = (target: Appointment) => guarded(() => { setOpened(target); go({ rdv: target._id }, !phone); });
-  const create = (slot?: Slot) => guarded(() => go({ rdv: 'nouveau', ...(slot && { jour: slot.day, debut: slot.start, fin: slot.end }) }, !phone));
+  // Counts the new appointments: each one starts with an empty form
+  const [drafts, setDrafts] = useState(0);
+  const inAddress = (slot: Slot) => ({ jour: slot.day, debut: slot.start, fin: slot.end });
+  const create = (slot?: Slot) => guarded(() => { setDrafts((n) => n + 1); go({ rdv: 'nouveau', ...(slot && inAddress(slot)) }, !phone); });
+  // Slot chosen in the week: places the new appointment already open, with its animal and what was typed
+  const place = (slot: Slot) => {
+    if (!draft) create(slot);
+    else setParams((previous) => { Object.entries(inAddress(slot)).forEach(([name, value]) => previous.set(name, value)); return previous; }, { replace: true });
+  };
   const close = (shown = day) => { setOpened(undefined); setDirty(false); setParams({ date: shown }, { replace: true }); };
 
   const move = async (target: Appointment, slot: Slot) => {
@@ -81,7 +89,7 @@ export default function AgendaPage() {
   const slot = appointment ? slotOf(appointment) : draft;
   const editor = slot && (
     <AppointmentEditor
-      key={appointment ? `${appointment._id} ${appointment.start} ${appointment.end}` : `${slot.day} ${slot.start} ${slot.end}`}
+      key={appointment ? `${appointment._id} ${appointment.start} ${appointment.end}` : `nouveau ${drafts}`}
       appointment={appointment}
       slot={slot}
       animalId={params.get('animal') || undefined}
@@ -110,7 +118,7 @@ export default function AgendaPage() {
           {failure}
           <Box sx={{ flex: '1 1 0', minHeight: 0, display: 'flex' }}>
             <Box component="section" aria-label="Agenda de la semaine" sx={{ flex: '1 1 0', minWidth: 0 }}>
-              <WeekView monday={monday} appointments={appointments} selectedId={appointment?._id} draft={draft} onSelect={open} onCreate={create} onMove={move} />
+              <WeekView monday={monday} appointments={appointments} selectedId={appointment?._id} draft={draft} onSelect={open} onCreate={place} onMove={move} />
             </Box>
             {editor && <Box component="aside" aria-label="Détail du rendez-vous" sx={{ flex: 'none', width: 330, borderLeft: `1px solid ${colors.field}` }}>{editor}</Box>}
           </Box>

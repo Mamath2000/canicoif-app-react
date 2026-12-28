@@ -5,7 +5,7 @@ import type { Client, Reminder, SmsMode } from '../../api/types';
 import { useFetch } from '../../api/useFetch';
 import { useSession } from '../../app/session';
 import { colors } from '../../app/theme';
-import { isMobile } from '../../lib/animals';
+import { isMobile, labelledPhone, mobilesOf } from '../../lib/animals';
 import { MODES } from '../../lib/reminders';
 import { capitalize, relativeInstant, shortTime } from '../../lib/time';
 import Card from '../../ui/Card';
@@ -46,6 +46,7 @@ export default function RemindersCard({ client }: { client: Client }) {
           Automatique : {settings.smsAuto ? `envoyé la veille à ${shortTime(settings.smsTime)}` : "désactivé pour l'instant dans les paramètres"}. À la demande : envoi depuis l'agenda ou la page Rappels.
         </Box>
       )}
+      {reachable && mobilesOf(client).length > 1 && <Box component="p" sx={{ m: '0 0 14px' }}>Envoyés à {labelledPhone(mobilesOf(client)[0])}</Box>}
       <Segmented label="Mode de rappel" value={saving || client.smsMode || 'demand'} options={phone ? PHONE_MODES : MODES} onChange={save} disabled={Boolean(saving)} />
       {error && <Box sx={{ color: colors.error, pt: '12px' }}>{error}</Box>}
       {sent && sent.length > 0 && (

@@ -51,6 +51,13 @@ export function phoneText(phone?: string): string {
 }
 // Number that can receive an SMS
 export const isMobile = (phone?: string) => /^0[67]\d{8}$/.test(phoneText(phone).replace(/ /g, ''));
+// Mobiles of a client with their label, main one first: "Mme", or "Mobile 2" when it has none
+export function mobilesOf({ mobile, mobileLabel, autresMobiles = [] }: Pick<Client, 'mobile' | 'mobileLabel' | 'autresMobiles'>) {
+  const all = [...(mobile ? [{ label: mobileLabel, numero: mobile }] : []), ...autresMobiles];
+  return all.map(({ label, numero }, i) => ({ label: label || (all.length > 1 ? `Mobile ${i + 1}` : ''), numero }));
+}
+// "Mme : 06 39 98 01 24", or the number alone
+export const labelledPhone = ({ label, numero }: { label: string; numero: string }) => [label, phoneText(numero)].filter(Boolean).join(' : ');
 export const phoneLink = (phone: string) => phone.replace(/[^\d+]/g, '');
 
 // "48 €", "52,50 €"

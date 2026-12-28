@@ -38,7 +38,7 @@ router.get('/', async (req, res) => {
     const animalIds = appointments.map(a => a.animalId).filter(Boolean);
     const animaux = await Animal.find({ _id: { $in: animalIds } })
       .select('nom espece race taille couleur comportement dateNaissance decede clientId')
-      .populate('clientId', 'nom prenom tel mobile smsMode')
+      .populate('clientId', 'nom prenom tel mobile mobileLabel autresMobiles smsMode')
       .lean();
     const animauxById = {};
     animaux.forEach(({ clientId: client, ...a }) => { animauxById[a._id.toString()] = { ...a, clientId: client?._id, client }; });

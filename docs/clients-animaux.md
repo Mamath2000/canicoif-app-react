@@ -16,7 +16,8 @@ Ouverte depuis la [recherche](./recherche.md), un rendez-vous ou les animaux ré
 |---|---|
 | Nom | **obligatoire** |
 | Prénom, Rue, Code postal, Ville | |
-| Mobile, Téléphone fixe, Email | espaces, points et tirets acceptés dans les numéros, retirés à l'enregistrement |
+| Mobile, Téléphone fixe | espaces, points et tirets acceptés, retirés à l'enregistrement. [Plusieurs mobiles](#plusieurs-mobiles) possibles, 6 au maximum |
+| Email | |
 | Commentaire | note libre |
 
 - Sur PC, les coordonnées se modifient sur place : **Enregistrer** apparaît au premier changement.
@@ -24,6 +25,18 @@ Ouverte depuis la [recherche](./recherche.md), un rendez-vous ou les animaux ré
   modification.
 - **Archiver** : pour un client qui ne vient plus. Il est masqué par défaut dans les recherches, rien n'est supprimé.
 - **Prendre rendez-vous** ouvre un nouveau rendez-vous pour l'animal choisi.
+
+### Plusieurs mobiles
+
+**Ajouter un mobile** ajoute un numéro, par exemple celui du conjoint. Chaque numéro peut avoir un **libellé** (M., Mme,
+Famille, Travail ou un texte libre) ; sans libellé, il s'affiche « Mobile 1 », « Mobile 2 »…
+
+- Le numéro **coché** est le principal : placé en premier, il est appelé par défaut et reçoit les
+  [rappels SMS](./rappels-sms.md). Les autres n'en reçoivent pas.
+- Les autres numéros s'affichent en dessous, sur la fiche en lecture (téléphone) et dans le rendez-vous : un appui les
+  appelle.
+- La croix retire un numéro. Si le numéro principal est vidé, le suivant prend sa place.
+- La recherche par téléphone trouve le client avec n'importe lequel de ses numéros.
 
 ## Animaux
 
