@@ -21,6 +21,7 @@ Sur PC, le champ en haut de l'agenda cherche en plus sur tous ces critères à l
 | Nom de l'animal | les clients qui ont un animal de ce nom |
 | Téléphone | fixe ou mobile, début ou partie du numéro |
 | Clients archivés, Animaux décédés | à cocher pour les inclure |
+| Doublons possibles | seulement les fiches qui [ressemblent à une autre](./clients-animaux.md#doublons) |
 
 Un clic ouvre la [fiche du client](./clients-animaux.md#fiche-client).
 

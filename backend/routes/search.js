@@ -3,6 +3,7 @@ const express = require('express');
 const Client = require('../models/Client');
 const Animal = require('../models/Animal');
 const { withPhone } = require('../utils/phone');
+const { findSimilar, duplicateIds } = require('../utils/findSimilar');
 const { looseRegex, startRegex, phoneRegex, phoneSearchText, searchRegex } = require('../utils/text');
 const router = express.Router();
 
@@ -36,7 +37,8 @@ const paginate = (model, query, first, sort, page) => model.aggregate([
 // True when the name of the animal starts with one of these texts
 const nameStartsWith = (texts) => ({ $or: texts.map((text) => ({ $regexMatch: { input: '$nom', regex: startRegex(text) } })) });
 
-// Clients. ?q= words on anything, all required ; nom= ; animal= ; tel=  ; archives=true and decedes=true to include them ; page=
+// Clients. ?q= words on anything, all required ; nom= ; animal= ; tel=  ; archives=true and decedes=true to include them ;
+// doublons=true: possible duplicates only ; page=
 // Listed first: clients whose name starts with the typed text, and owners of an animal whose name does
 router.get('/', async (req, res) => {
   const text = textOf(req.query.q);
@@ -54,6 +56,7 @@ router.get('/', async (req, res) => {
     conditions.push(withPhone(number));
   }
   if (req.query.archives !== 'true') conditions.push({ archive: { $ne: true } });
+  if (req.query.doublons === 'true') conditions.push({ _id: { $in: await duplicateIds() } });
   const query = conditions.length ? { $and: conditions } : {};
 
   const words = phone ? [] : terms;
@@ -103,6 +106,21 @@ router.get('/animals', async (req, res) => {
     total,
     totalPages: Math.ceil(total / PAGE_SIZE),
     animals: animals.map(({ clientId, ...animal }) => ({ ...animal, clientId: clientId?._id, client: clientId })),
+  });
+});
+
+const listOf = (value) => [value].flat().map(textOf).filter(Boolean).slice(0, 20);
+const isId = (id) => /^[0-9a-f]{24}$/.test(id);
+
+// Existing clients close to the record about to be created.
+// ?nom= client ; animal= ; tel= (repeated) ; exclude= records being created (repeated) ; client= the one that receives the animal
+router.get('/similar', async (req, res) => {
+  const receiver = isId(textOf(req.query.client)) ? await Client.findById(textOf(req.query.client)).select('nonDoublons').lean() : null;
+  res.json({
+    clients: await findSimilar({
+      nom: textOf(req.query.nom), animals: listOf(req.query.animal), numbers: listOf(req.query.tel),
+      excluded: [...listOf(req.query.exclude).filter(isId), ...(receiver?.nonDoublons || [])],
+    }),
   });
 });
 

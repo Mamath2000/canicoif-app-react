@@ -6,12 +6,13 @@ test.beforeEach(({ page }) => login(page));
 const results = (page) => page.getByRole('list', { name: 'Résultats' });
 const search = (page, label) => page.getByRole('search').getByLabel(label, { exact: true });
 
-async function createClient(page, nom) {
+// One number per client: a number already known opens the duplicate message
+async function createClient(page, nom, mobile) {
   await page.goto('/clients');
   await page.getByRole('button', { name: 'Nouveau client' }).click();
   const dialog = page.getByRole('dialog', { name: 'Nouveau client' });
   await dialog.getByLabel('Nom', { exact: true }).fill(nom);
-  await dialog.getByLabel('Mobile').fill('06 39 98 00 77');
+  await dialog.getByLabel('Mobile').fill(mobile);
   await dialog.getByRole('button', { name: 'Créer' }).click();
   await expect(page.getByRole('heading', { level: 1, name: nom })).toBeVisible();
 }
@@ -44,7 +45,7 @@ test("recherche d'animaux : nom, espèce, pictogramme, fiche du maître", async 
 });
 
 test('nouveau client, animal, rendez-vous depuis la fiche, animal décédé, archivage', async ({ page }) => {
-  await createClient(page, 'Moreau');
+  await createClient(page, 'Moreau', '06 39 98 00 71');
   await page.getByRole('button', { name: 'Ajouter un animal' }).click();
   const dialog = page.getByRole('dialog', { name: 'Nouvel animal' });
   await dialog.getByRole('button', { name: 'Ajouter' }).click();
@@ -98,7 +99,7 @@ test('historique : activité et tarif corrigés', async ({ page, isMobile }) => 
 
 test('coordonnées sur PC : confirmation avant de quitter, puis enregistrement', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the phone uses a dialog');
-  await createClient(page, 'Girard');
+  await createClient(page, 'Girard', '06 39 98 00 77');
   const contact = page.getByRole('form', { name: 'Coordonnées' });
   await contact.getByLabel('Ville').fill('Vouillé');
   const question = page.getByRole('dialog', { name: 'Abandonner la saisie ?' });
@@ -120,7 +121,7 @@ test('coordonnées sur PC : confirmation avant de quitter, puis enregistrement',
 
 test('coordonnées sur téléphone : fiche en lecture, modification, appel', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the computer edits in place');
-  await createClient(page, 'Girard');
+  await createClient(page, 'Girard', '06 39 98 00 77');
   await expect(page.getByRole('link', { name: 'Appeler' })).toHaveAttribute('href', 'tel:+33639980077');
   await expect(page.getByRole('link', { name: 'SMS' })).toHaveAttribute('href', 'sms:+33639980077');
   await page.getByRole('button', { name: 'Modifier le client' }).click();
@@ -131,7 +132,7 @@ test('coordonnées sur téléphone : fiche en lecture, modification, appel', asy
 });
 
 test('plusieurs mobiles : libellés, numéro principal, recherche, retrait', async ({ page, isMobile }) => {
-  await createClient(page, 'Lefort');
+  await createClient(page, 'Lefort', '06 39 98 00 78');
   const open = async () => {
     if (!isMobile) return page.getByRole('form', { name: 'Coordonnées' });
     await page.getByRole('button', { name: 'Modifier le client' }).click();
@@ -148,7 +149,7 @@ test('plusieurs mobiles : libellés, numéro principal, recherche, retrait', asy
   await form.getByLabel('Mobile 2', { exact: true }).fill('06 39 98 00 88');
   await save(form);
   if (isMobile) {
-    await expect(page.locator('main')).toContainText('Mme : 06 39 98 00 77');
+    await expect(page.locator('main')).toContainText('Mme : 06 39 98 00 78');
     await expect(page.getByRole('link', { name: 'M. : 06 39 98 00 88' })).toHaveAttribute('href', 'tel:+33639980088');
   }
   await page.reload();
@@ -159,18 +160,18 @@ test('plusieurs mobiles : libellés, numéro principal, recherche, retrait', asy
   await expect(page.locator('main')).toContainText('Envoyés à M. : 06 39 98 00 88');
 
   // Found with either number
-  await page.goto('/clients?tel=0639980077&nom=lefort');
+  await page.goto('/clients?tel=0639980078&nom=lefort');
   await results(page).getByRole('link', { name: /Lefort/ }).click();
   form = await open();
   await form.getByRole('button', { name: 'Retirer le mobile 1' }).click();
-  await expect(form.getByLabel('Mobile', { exact: true })).toHaveValue('06 39 98 00 77');
+  await expect(form.getByLabel('Mobile', { exact: true })).toHaveValue('06 39 98 00 78');
   await save(form);
   await expect(page.locator('main')).not.toContainText('06 39 98 00 88');
 });
 
 test('numéros saisis sans espaces : mis en forme, puis enregistrés', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the phone uses a dialog, closed once saved');
-  await createClient(page, 'Vasseur');
+  await createClient(page, 'Vasseur', '06 39 98 00 72');
   const contact = page.getByRole('form', { name: 'Coordonnées' });
   const saveButton = contact.getByRole('button', { name: 'Enregistrer' });
   const mobile = contact.getByLabel('Mobile 2', { exact: true });

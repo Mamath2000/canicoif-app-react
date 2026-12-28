@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const router = express.Router();
 const Client = require('../models/Client');
 const Appointment = require('../models/Appointment'); // ou le nom de ton modèle
@@ -8,6 +9,8 @@ const { audit } = require('../utils/audit');
 const { createOnce } = require('../utils/createOnce');
 const { searchRegex, phoneSearchText, phoneRegex, compactPhone } = require('../utils/text');
 const { mobileFields, withPhone } = require('../utils/phone');
+const { findSimilar } = require('../utils/findSimilar');
+const { mergeClients } = require('../utils/mergeClients');
 const GlobalSettings = require('../models/GlobalSettings');
 const Reminder = require('../models/Reminder');
 
@@ -129,6 +132,55 @@ router.get("/:id", async (req, res) => {
   }
 });
 
+// Clients that may be duplicates of this one, and those a user confirmed are not (distinct)
+router.get("/:id/similar", async (req, res) => {
+  const client = await Client.findById(req.params.id).lean();
+  if (!client) return res.status(404).json({ error: "Client non trouvé" });
+  res.json({
+    clients: await findSimilar({
+      nom: client.nom,
+      animals: await Animal.find({ clientId: client._id }).distinct('nom'),
+      numbers: [client.mobile, client.tel, ...(client.autresMobiles || []).map(({ numero }) => numero)],
+      excluded: [client._id, ...(client.nonDoublons || [])],
+    }),
+    distinct: await Client.find({ _id: { $in: client.nonDoublons || [] } }).select('nom prenom').sort({ nom: 1, prenom: 1 }).lean(),
+  });
+});
+
+// These two clients are not duplicates (PUT), or may be after all (DELETE). Known by both; the date of their last change stays as it is.
+const setDistinct = (operator, action) => async (req, res) => {
+  const { id, other } = req.params;
+  const clients = await Client.find({ _id: { $in: [id, other] } }).select('nom prenom').lean();
+  if (clients.length !== 2) return res.status(404).json({ error: "Client non trouvé" });
+  const [one, two] = clients;
+  await Client.bulkWrite([[one, two], [two, one]].map(([a, b]) => ({
+    updateOne: { filter: { _id: a._id }, update: { [operator]: { nonDoublons: b._id } }, timestamps: false },
+  })));
+  await audit(req, action, { targetId: id, target: [one, two].map(clientName).join(' / ') });
+  res.json({ success: true });
+};
+router.put("/:id/distinct/:other", setDistinct('$addToSet', 'client.distinct'));
+router.delete("/:id/distinct/:other", setDistinct('$pull', 'client.distinct-undo'));
+
+// Merges another client into this one, then deletes it. client: final values ; sameAnimals: [{ animals: [one of this client, one of the other], decede }]
+router.post("/:id/merge", async (req, res) => {
+  const { other, client: values, sameAnimals = [] } = req.body || {};
+  if (!mongoose.isValidObjectId(other) || other === req.params.id || !Array.isArray(sameAnimals) || !sameAnimals.every((pair) => Array.isArray(pair?.animals) && pair.animals.length === 2)) {
+    return res.status(400).json({ error: "Requête invalide" });
+  }
+  const [kept, merged] = await Promise.all([Client.findById(req.params.id), Client.findById(other)]);
+  if (!kept || !merged) return res.status(404).json({ error: "Client non trouvé" });
+  const target = [kept, merged].map(clientName).join(' / ');
+  try {
+    await mergeClients({ kept, merged, fields: clientFields(values), pairs: sameAnimals, username: req.user.username });
+  } catch (err) {
+    console.error('Fusion :', err.message);
+    return res.status(400).json({ error: err.message });
+  }
+  await audit(req, 'client.merge', { targetId: kept._id, target });
+  res.json(kept);
+});
+
 // Modifier un client
 router.put("/:id", async (req, res) => {
   try {
@@ -149,6 +201,7 @@ router.delete("/:id", async (req, res) => {
   const client = await Client.findByIdAndDelete(req.params.id);
   if (!client) return res.status(404).json({ error: "Client non trouvé" });
   await Reminder.deleteMany({ clientId: client._id }); // numbers and messages
+  await Client.updateMany({ nonDoublons: client._id }, { $pull: { nonDoublons: client._id } }, { timestamps: false });
   await audit(req, 'client.delete', { targetId: client._id, target: clientName(client) });
   res.json({ message: "Client supprimé" });
 });

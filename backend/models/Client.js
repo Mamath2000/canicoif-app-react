@@ -18,6 +18,8 @@ const ClientSchema = new mongoose.Schema({
   commentaire: String,
   // SMS reminders: automatic, on demand (also when missing) or never
   smsMode: { type: String, enum: ['auto', 'demand', 'never'] },
+  // Clients that look like this one but are not duplicates, as decided by a user. Written on both clients.
+  nonDoublons: { type: [mongoose.Schema.Types.ObjectId], default: undefined },
   archive: { type: Boolean, default: false } // <-- Ajout du flag archive
 }, { timestamps: true });
 

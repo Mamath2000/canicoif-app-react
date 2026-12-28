@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -9,8 +9,8 @@ import LeaveGuard from '../../ui/LeaveGuard';
 import ClientFields from './ClientFields';
 import { clientBody, clientErrors, clientForm, sameField, type ClientForm } from './forms';
 
-// Contact details, always editable on a computer. The buttons appear with the first change.
-export default function ContactCard({ client }: { client: Client }) {
+// Contact details, always editable on a computer. The buttons appear with the first change. children: below the form.
+export default function ContactCard({ client, children }: { client: Client; children?: ReactNode }) {
   // Only what was typed: the rest follows the server
   const [changes, setChanges] = useState<Partial<ClientForm>>({});
   const [error, setError] = useState('');
@@ -55,6 +55,7 @@ export default function ContactCard({ client }: { client: Client }) {
           </Box>
         )}
       </Box>
+      {children}
       <LeaveGuard isDirty={isDirty} onLeave={() => { dirtyRef.current = false; setChanges({}); }} />
     </Card>
   );

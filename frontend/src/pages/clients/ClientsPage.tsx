@@ -34,7 +34,7 @@ export default function ClientsPage() {
           <SearchText name="animal" label="Nom de l'animal" />
           <SearchText name="tel" label="Téléphone" />
         </>}
-        flags={<><SearchFlag name="archives" label="Clients archivés" /><SearchFlag name="decedes" label="Animaux décédés" /></>}
+        flags={<><SearchFlag name="archives" label="Clients archivés" /><SearchFlag name="decedes" label="Animaux décédés" /><SearchFlag name="doublons" label="Doublons possibles" /></>}
       >
         {data?.clients.map((client) => <Result key={client._id} client={client} />)}
       </SearchResults>

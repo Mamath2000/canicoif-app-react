@@ -38,6 +38,55 @@ Famille, Travail ou un texte libre) ; sans libellé, il s'affiche « Mobile 1 »
 - La croix retire un numéro. Si le numéro principal est vidé, le suivant prend sa place.
 - La recherche par téléphone trouve le client avec n'importe lequel de ses numéros.
 
+## Doublons
+
+Deux fiches se ressemblent quand :
+
+- leurs clients **et** un de leurs animaux ont un nom proche. Accents, majuscules, une ou deux lettres et l'orthographe
+  d'un même son (-ault, -aud, -eau) ne comptent pas, ni ce qui est entre parenthèses ;
+- ou elles ont le **même numéro** de téléphone.
+
+Les fiches archivées et les animaux décédés sont compris.
+
+### Doublon possible
+
+L'étiquette **Doublon possible**, à côté du nom du client, ouvre la liste des fiches qui lui ressemblent. Pour chacune :
+
+- **Fusionner** réunit les deux fiches ;
+- **Ouvrir la fiche** permet de vérifier ;
+- **Pas un doublon** écarte la paire, sur les deux fiches. Une ligne le rappelle en bas des coordonnées ; sa croix annule
+  ce choix.
+
+Pour les passer toutes en revue, cocher **Doublons possibles** dans la [recherche de clients](./recherche.md#clients).
+
+### Fusionner deux fiches
+
+Les deux fiches sont côte à côte. Un clic choisit ce qui est gardé : **ce qui est encadré va sur la fiche finale**,
+résumée en bas de la fenêtre.
+
+| Élément | Choix |
+|---|---|
+| Nom, prénom, email, adresse | un seul des deux |
+| Mobiles | un ou plusieurs ; le premier choisi est le principal |
+| Fixe | un ou plusieurs ; le second est noté dans le commentaire |
+| Commentaires | un ou les deux, mis bout à bout |
+| État | active ou archivée, si les deux fiches diffèrent |
+| Animaux | tous gardés. Deux noms proches : **Même animal** (réunis, avec leurs rendez-vous) ou **Deux animaux différents** |
+
+- **Laisser vide** ne garde rien pour la ligne.
+- Un même animal décédé sur une seule des deux fiches : choisir **Vivant** ou **Décédé**.
+- Tous les rendez-vous se retrouvent dans l'historique de la fiche finale.
+- Rappels SMS : **Jamais** sur l'une des deux fiches est conservé.
+
+L'autre fiche est supprimée. Aucun bouton n'annule une fusion, mais une copie des deux fiches est gardée 365 jours dans la
+base, et la fusion est notée dans le [journal](./administration.md#journal-admin).
+
+### À la création
+
+Si une fiche ressemble au nouveau client ou au nouvel animal, un message la montre avant l'enregistrement. On peut
+l'ouvrir, revenir à la saisie ou **créer quand même**. Depuis un rendez-vous, on peut aussi prendre l'animal existant, ou
+ajouter le nouvel animal à la fiche trouvée. Une fiche archivée est alors réactivée.
+
 ## Animaux
 
 Les animaux sont sur la fiche de leur client, les animaux décédés en dernier. **Ajouter un animal** en crée un, le crayon

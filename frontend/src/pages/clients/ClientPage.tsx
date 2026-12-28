@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -8,6 +8,7 @@ import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { api, emit, errorMessage } from '../../api/client';
+import type { SimilarClient } from '../../api/types';
 import { useFetch } from '../../api/useFetch';
 import { colors } from '../../app/theme';
 import { ageText, behaviourTone, clientName, describeAnimal, labelledPhone, mobilesOf, phoneLink, phoneText, priceText } from '../../lib/animals';
@@ -22,9 +23,13 @@ import { usePhone } from '../../ui/usePhone';
 import AnimalDialog from './AnimalDialog';
 import ClientDialog from './ClientDialog';
 import ContactCard from './ContactCard';
+import DistinctClients from './DistinctClients';
+import DuplicateFlag from './DuplicateFlag';
 import History from './History';
+import MergeDialog from './MergeDialog';
 import RemindersCard from './RemindersCard';
 import { useSession } from '../../app/session';
+import { useDuplicates } from './similar';
 import { sortAnimals, visitsOf, visitSummary, type AnimalFile, type ClientFile } from './visits';
 
 export default function ClientPage() {
@@ -42,6 +47,9 @@ function ClientView({ client, error }: { client: ClientFile; error?: string }) {
   // Animal open in the dialog ; 'new' for a new one
   const [animalId, setAnimalId] = useState<string>();
   const [menu, setMenu] = useState<HTMLElement | null>(null);
+  const duplicates = useDuplicates(client._id);
+  const [merging, setMerging] = useState<SimilarClient>();
+  const distinct = <DistinctClients duplicates={duplicates} />;
   const animals = sortAnimals(client.animaux);
   const living = animals.filter((a) => !a.decede);
 
@@ -67,7 +75,7 @@ function ClientView({ client, error }: { client: ClientFile; error?: string }) {
 
   return (
     <Page
-      title={clientName(client)} back
+      title={clientName(client)} badge={<DuplicateFlag duplicates={duplicates} onMerge={setMerging} />} back
       subtitle={phone ? archived : <>{subtitle} {archived}</>}
       actions={phone
         ? <IconButton aria-label="Modifier le client" onClick={() => setEditing(true)}><Icon name="edit" size={20} /></IconButton>
@@ -76,7 +84,7 @@ function ClientView({ client, error }: { client: ClientFile; error?: string }) {
       {error && <Alert severity="error" sx={{ mb: '14px' }}>{error}</Alert>}
       {phone ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: 15 }}>
-          <Contact client={client} onBook={onBook} canBook={living.length > 0} />
+          <Contact client={client} onBook={onBook} canBook={living.length > 0}>{distinct}</Contact>
           {smsEnabled && <RemindersCard client={client} />}
           <Card sx={{ pb: '4px' }}>
             <Box sx={{ fontWeight: 700, pb: '10px' }}>Animaux</Box>
@@ -100,7 +108,7 @@ function ClientView({ client, error }: { client: ClientFile; error?: string }) {
       ) : (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '20px' }}>
           <Box sx={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <ContactCard client={client} />
+            <ContactCard client={client}>{distinct}</ContactCard>
             <Card title="Animaux" action={<Button onClick={() => setAnimalId('new')}><Icon name="plus" />Ajouter un animal</Button>}>
               {noAnimal}
               <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '12px' }}>
@@ -115,8 +123,9 @@ function ClientView({ client, error }: { client: ClientFile; error?: string }) {
       <Menu open={Boolean(menu)} anchorEl={menu} onClose={() => setMenu(null)}>
         {living.map((animal) => <MenuItem key={animal._id} onClick={() => book(animal._id)} sx={{ minHeight: 44 }}>{animal.nom}</MenuItem>)}
       </Menu>
+      {merging && <MergeDialog clientId={client._id} similar={merging} onClose={() => setMerging(undefined)} />}
       {editing && <ClientDialog client={client} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
-      {animalId && <AnimalDialog key={animalId} clientId={client._id} animal={animals.find((a) => a._id === animalId)} onClose={() => setAnimalId(undefined)} />}
+      {animalId && <AnimalDialog key={animalId} client={client} animal={animals.find((a) => a._id === animalId)} onClose={() => setAnimalId(undefined)} />}
     </Page>
   );
 }
@@ -144,7 +153,7 @@ function AnimalCard({ animal, onEdit }: { animal: AnimalFile; onEdit: () => void
 const action = { flex: '1 1 0', height: 64, borderRadius: '12px', textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '3px', fontWeight: 600, fontSize: 13, bgcolor: '#fff', border: `1px solid ${colors.field}`, color: colors.text };
 
 // Phone: call, text or book in one tap, then the contact details
-function Contact({ client, onBook, canBook }: { client: ClientFile; onBook: (event: React.MouseEvent<HTMLElement>) => void; canBook: boolean }) {
+function Contact({ client, onBook, canBook, children }: { client: ClientFile; onBook: (event: React.MouseEvent<HTMLElement>) => void; canBook: boolean; children?: ReactNode }) {
   const main = client.mobile || client.tel;
   const { rue, codePostal, ville } = client.adresse || {};
   const address = [rue, [codePostal, ville].filter(Boolean).join(' ')].filter(Boolean).join(', ');
@@ -163,6 +172,7 @@ function Contact({ client, onBook, canBook }: { client: ClientFile; onBook: (eve
         {client.email && <Box component="a" href={`mailto:${client.email}`} sx={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>{client.email}</Box>}
         {address && <span>{address}</span>}
         {client.commentaire && <Box component="span" sx={{ whiteSpace: 'pre-line' }}>{client.commentaire}</Box>}
+        {children}
       </Card>
     </>
   );

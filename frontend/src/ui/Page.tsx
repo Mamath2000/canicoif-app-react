@@ -7,10 +7,10 @@ import { colors } from '../app/theme';
 import { usePhone } from './usePhone';
 import Icon from './Icon';
 
-type Props = { title: string; subtitle?: ReactNode; actions?: ReactNode; back?: boolean; children: ReactNode };
+type Props = { title: string; badge?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; back?: boolean; children: ReactNode };
 
-// Page with its title bar. back: arrow to the previous page, on phones.
-export default function Page({ title, subtitle, actions, back, children }: Props) {
+// Page with its title bar. badge: next to the title. back: arrow to the previous page, on phones.
+export default function Page({ title, badge, subtitle, actions, back, children }: Props) {
   const phone = usePhone();
   const navigate = useNavigate();
   return (
@@ -25,7 +25,10 @@ export default function Page({ title, subtitle, actions, back, children }: Props
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0 }}>
           {phone && back && <IconButton aria-label="Retour" onClick={() => navigate(-1)} sx={{ ml: '-8px' }}><Icon name="left" size={22} /></IconButton>}
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h1" sx={{ fontSize: phone ? 19 : 24, overflowWrap: 'anywhere' }}>{title}</Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '10px' }}>
+              <Typography variant="h1" sx={{ fontSize: phone ? 19 : 24, overflowWrap: 'anywhere' }}>{title}</Typography>
+              {badge}
+            </Box>
             {subtitle && <Typography color="textSecondary" sx={{ mt: '4px' }}>{subtitle}</Typography>}
           </Box>
         </Box>

@@ -40,6 +40,8 @@ export type Animal = {
 
 export type AnimalWithClient = Animal & { client?: Client };
 export type ClientWithAnimals = Client & { animaux: Animal[] };
+// Client that looks like another one. similar: its animals with a close name, own being the name of the animal compared.
+export type SimilarClient = ClientWithAnimals & { samePhone: boolean; similar: { _id: string; nom: string; own: string; decede?: boolean }[] };
 
 export type Appointment = {
   _id: string;

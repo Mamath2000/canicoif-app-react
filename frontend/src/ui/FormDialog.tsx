@@ -16,11 +16,12 @@ type Props = {
   onSubmit: () => Promise<unknown> | false;
   onClose: () => void;
   small?: boolean;
+  wide?: boolean;
   children: ReactNode;
 };
 
 // Form in a dialog, whole screen on a phone. Stays open with the input if the request fails; a click outside does not close it.
-export default function FormDialog({ title, submit, failure, onSubmit, onClose, small, children }: Props) {
+export default function FormDialog({ title, submit, failure, onSubmit, onClose, small, wide, children }: Props) {
   const phone = usePhone();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -36,11 +37,11 @@ export default function FormDialog({ title, submit, failure, onSubmit, onClose, 
       await request;
     } catch (err) {
       setError(errorMessage(err, failure));
-      setSaving(false);
     }
+    setSaving(false); // also after a success: the user may have chosen to come back to the form
   };
   return (
-    <Dialog open onClose={(_, reason) => { if (reason === 'escapeKeyDown') onClose(); }} maxWidth={small ? 'xs' : 'sm'} fullWidth fullScreen={phone && !small}>
+    <Dialog open onClose={(_, reason) => { if (reason === 'escapeKeyDown') onClose(); }} maxWidth={small ? 'xs' : wide ? 'md' : 'sm'} fullWidth fullScreen={phone && !small}>
       <form onSubmit={send} noValidate style={{ display: 'contents' }}>
         <DialogTitle>{title}</DialogTitle>
         <DialogContent>

@@ -49,7 +49,7 @@ export function SearchResults({ fields, flags, error, total, totalPages = 0, nou
   const page = Number(params.get('page')) || 1;
   const goTo = (target: number) => setParams((p) => { p.set('page', String(target)); return p; });
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: 1100 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       <Box role="search" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '8px 14px' }}>
         {fields}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: '14px', ml: '-9px' }}>{flags}</Box>

@@ -38,7 +38,8 @@ LibreOffice ou Google Sheets : chaque information arrive dans sa colonne. La pre
 
 1. **Nouveau RDV**, ou un clic sur un créneau de l'agenda (1 heure), ou un clic-glisser sur la durée voulue.
 2. Chercher l'animal, par son nom, son client ou un numéro de téléphone. Pour un client inconnu, **Nouveau client** crée
-   le client et son premier animal, puis les associe au rendez-vous.
+   le client et son premier animal, puis les associe au rendez-vous. Un message prévient si une [fiche
+   semblable](./clients-animaux.md#à-la-création) existe déjà.
 3. L'activité et le tarif habituels de l'animal sont repris ; ils restent modifiables pour ce rendez-vous.
 4. **Enregistrer**.
 
