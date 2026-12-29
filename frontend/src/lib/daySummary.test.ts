@@ -7,11 +7,11 @@ const animal = { _id: 'a', clientId: 'c', nom: 'Rex', espece: 'chien', client: {
 
 describe('day summary', () => {
   const rows = summaryRows([
-    at('3', '2026-12-22T14:00:00Z', { title: 'Vente shampoing', tarif: 12.2 }),
-    at('1', '2026-12-22T08:00:00Z', { animalId: 'a', animal, comment: 'Bain\n\ttonte', tarif: 48.5 }),
+    at('3', '2026-12-22T14:00:00Z', { title: 'Vente\n\tshampoing', tarif: 12.2 }),
+    at('1', '2026-12-22T08:00:00Z', { animalId: 'a', animal, comment: 'Bain', tarif: 48.5 }),
     at('2', '2026-12-22T11:00:00Z', { title: 'Pause' }),
     at('4', '2026-12-23T08:00:00Z', { animalId: 'a', animal }),
-    at('5', '2026-12-22T15:00:00Z', { animalId: 'a', animal, comment: '=1+1' }),
+    at('5', '2026-12-22T15:00:00Z', { animalId: 'a', animal: { ...animal, nom: '=1+1' } }),
   ], '2026-12-22');
 
   it('lists the animals and the charged free appointments of the day, in order', () => {
@@ -22,10 +22,9 @@ describe('day summary', () => {
 
   it('copies one line per row, in tab separated columns', () => {
     expect(summaryTsv(rows).split('\n')).toEqual([
-      'Date\tClient\tAnimal\tPrestation\tTarif (€)',
-      '22/12/2026\tAnne Dupont\tRex\tBain tonte\t48,5',
-      '22/12/2026\t\tVente shampoing\t\t12,2',
-      "22/12/2026\tAnne Dupont\tRex\t'=1+1\t",
+      '22/12/2026\tAnne Dupont\tRex',
+      '22/12/2026\t\tVente shampoing',
+      "22/12/2026\tAnne Dupont\t'=1+1",
     ]);
   });
 });

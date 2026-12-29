@@ -58,7 +58,9 @@ aussitôt si un appareil est perdu.
 
 **Paramètres** → **Utilisateurs** :
 
-- **Créer** un utilisateur : nom, mot de passe (12 caractères au moins), rôle ;
+- **Créer** un utilisateur : nom d'utilisateur, nom affiché (facultatif), mot de passe (12 caractères au moins), rôle ;
+- **Modifier le nom** : change le **nom affiché** en bas du menu et dans **Mon compte**. S'il est vide, le nom
+  d'utilisateur est affiché. La connexion et le journal utilisent toujours le nom d'utilisateur ;
 - **Statistiques** : case qui affiche ou masque les [statistiques](./statistiques.md) pour ce compte, administrateurs
   compris ; décochée pour un nouveau compte ;
 - **Supprimer** un utilisateur (avec confirmation) : il est déconnecté aussitôt ;
@@ -87,7 +89,7 @@ Une étiquette **2FA** ou **Sans 2FA** montre quels comptes l'ont activée.
 
 | Paramètre | Effet |
 |---|---|
-| Nom et téléphone du salon | section **Salon et horaires**. Les horaires de l'agenda sont fixes : lundi au vendredi, 8 h à 19 h |
+| Nom et téléphone du salon | section **Salon et horaires**. Les horaires du salon y sont affichés pour information : ils ne se modifient pas ici et ne limitent pas l'agenda |
 | Rappels SMS | section **Rappels SMS**, voir [Rappels SMS](./rappels-sms.md#paramètres-admin) |
 | Double authentification obligatoire | section **Sécurité** : plus personne ne peut la désactiver, et un nouveau compte doit l'activer à sa première connexion. Possible seulement quand tous les comptes l'ont activée |
 | Confiance d'un appareil | section **Sécurité** : nombre de jours sans ressaisir le code, de 1 à 90 (30 par défaut) ; s'applique aussi aux appareils déjà enregistrés |

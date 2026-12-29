@@ -36,7 +36,7 @@ export default function DaySummaryDialog({ initialDay, onClose }: { initialDay: 
   const [day, setDay] = useState(() => openDay(initialDay));
   const [wholeWeek, setWholeWeek] = useState(false);
   // Text last copied: the button says so as long as the list has not changed
-  const [copied, setCopied] = useState('');
+  const [copied, setCopied] = useState<string>();
   // The whole week is loaded: shown as a list, or as a total under the day
   const monday = mondayOf(day);
   const { data, error } = useFetch<Appointment[]>(`/api/appointments?start=${monday}&end=${addDays(monday, 5)}`, { failure: "La semaine n'a pas été chargée." });

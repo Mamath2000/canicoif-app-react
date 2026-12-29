@@ -25,6 +25,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "account.device.remove": "Appareil de confiance retiré",
   "account.session.remove": "Session fermée",
   "user.create": "Utilisateur créé",
+  "user.name": "Nom affiché modifié",
   "user.delete": "Utilisateur supprimé",
   "user.reset-password": "Mot de passe réinitialisé",
   "user.reset-2fa": "Double authentification réinitialisée",

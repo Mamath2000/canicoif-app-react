@@ -1,5 +1,5 @@
 export type Step = 'login' | 'totp' | 'trust' | 'reset' | 'enroll' | 'full';
-export type User = { id: string; username: string; role: 'user' | 'admin'; twoFactor: boolean };
+export type User = { id: string; username: string; name: string; role: 'user' | 'admin'; twoFactor: boolean };
 export type Session = { step: Step; user: User | null; passkeys: boolean; trustedDeviceDays: number };
 // statsAccess: of the signed-in account
 export type Settings = { statsAccess: boolean; require2fa: boolean; trustedDeviceDays: number; salonName: string; salonPhone: string } & SmsSettings;

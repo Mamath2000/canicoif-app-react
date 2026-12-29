@@ -1,5 +1,5 @@
 /* Week of react-big-calendar, with the look of the mockups. The hours share the height available: no fixed
-   height anywhere, so that 8:00 to 19:00 always fits in the window. */
+   height anywhere, so that the whole day always fits in the window. */
 .week .rbc-time-view { border: 0; height: 100%; background: #fff; }
 .week .rbc-time-view > .rbc-time-content { flex: 1 1 0; min-height: 0; overflow: hidden; border-top: 0; }
 .week .rbc-time-content > .rbc-time-gutter,

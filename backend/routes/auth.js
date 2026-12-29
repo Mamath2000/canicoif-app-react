@@ -27,7 +27,7 @@ function tooMany(res, { retryAfter }) {
 }
 
 // What the front end needs to know about the signed-in account
-const describe = (user) => ({ id: String(user._id), username: user.username, role: user.role, twoFactor: Boolean(user.totp?.enabledAt) });
+const describe = (user) => ({ id: String(user._id), username: user.username, name: user.name || '', role: user.role, twoFactor: Boolean(user.totp?.enabledAt) });
 
 // Temporary code given by the admin: valid once, for a limited time and number of attempts
 async function consumeTempCode(user, code) {

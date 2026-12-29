@@ -28,7 +28,8 @@ export default function App() {
   }, []);
   useEffect(() => {
     load();
-    return listen('signed-out', load);
+    const stop = [listen('signed-out', load), listen('account', load)];
+    return () => stop.forEach((off) => off());
   }, [load]);
 
   const settings = useFetch<Settings>(session?.user ? '/api/settings' : null, { keep: true });

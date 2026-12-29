@@ -10,9 +10,9 @@ import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
 import { api, errorMessage } from '../../api/client';
 import { useFetch } from '../../api/useFetch';
-import { useSession } from '../../app/session';
+import { displayName, useSession } from '../../app/session';
 import { colors } from '../../app/theme';
-import { capitalize, formatInstant } from '../../lib/time';
+import { formatInstant } from '../../lib/time';
 import Card from '../../ui/Card';
 import Page from '../../ui/Page';
 import Tag from '../../ui/Tag';
@@ -91,7 +91,7 @@ export default function AccountPage() {
   const closeDialog = () => { setEnrolment(undefined); setRecoveryCodes(undefined); reload(); };
   return (
     <Page
-      title={phone ? 'Mon compte' : `Mon compte : ${capitalize(user.username)}`}
+      title={phone ? 'Mon compte' : `Mon compte : ${displayName(user)}`}
       back
       actions={phone && (
         <>

@@ -12,7 +12,7 @@ import type { Animal, AnimalWithClient, Appointment, Client } from '../../api/ty
 import { useFetch } from '../../api/useFetch';
 import { colors } from '../../app/theme';
 import { ageText, animalLabel, behaviourTone, clientName, defaultTitle, describeAnimal, isDefaultTitle, isNotable, labelledPhone, mobilesOf, parsePrice, phoneLink, phoneText, priceInput, priceText } from '../../lib/animals';
-import { CLOSING, slotError, STEP, type Slot } from '../../lib/schedule';
+import { CLOSING, DAY_END, OPENING, slotError, STEP, type Slot } from '../../lib/schedule';
 import { durationText, minutesOf, parisDay, parisTime, shortDate, timeOf, toInstant } from '../../lib/time';
 import Confirm from '../../ui/Confirm';
 import Field from '../../ui/Field';
@@ -118,7 +118,9 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
   const visits = file?.appointments?.filter((a) => a._id !== id && a.start < toInstant(slot.day, slot.start).toISOString()).slice(0, 3);
   const showTitle = !animalId || customTitle || Boolean(animal && !isDefaultTitle(form.title, animal));
   const minutes = minutesOf(form.end || '00:00') - minutesOf(form.start || '00:00');
-  const durations = Array.from({ length: Math.max(0, Math.floor((CLOSING - minutesOf(form.start || '08:00')) / STEP)) }, (_, i) => (i + 1) * STEP);
+  // Until the closing, and at least 4 hours: an appointment may end later
+  const from = form.start ? minutesOf(form.start) : OPENING;
+  const durations = Array.from({ length: Math.floor(Math.min(Math.max(CLOSING - from, 240), DAY_END - from) / STEP) }, (_, i) => (i + 1) * STEP);
   if (minutes > 0 && !durations.includes(minutes)) durations.push(minutes);
 
   const identity = animal && (
@@ -185,13 +187,13 @@ export default function AppointmentEditor({ appointment, slot, animalId: initial
         <Box sx={{ ...COLUMNS, gridTemplateColumns: phone ? '1fr 1fr' : 'minmax(0, 1.42fr) minmax(0, 1fr) minmax(0, 1fr)' }}>
           <Field label="Date" type="date" value={form.day} onChange={(day) => change({ day })} required sx={phone ? { gridColumn: '1 / -1' } : undefined} inputSx={narrowInput} />
           <Field
-            label="Début" type="time" value={form.start} required inputProps={{ step: STEP * 60, min: '08:00', max: '18:45' }} inputSx={narrowInput}
+            label="Début" type="time" value={form.start} required inputProps={{ step: STEP * 60, min: timeOf(OPENING), max: timeOf(DAY_END - STEP) }} inputSx={narrowInput}
             // The duration is kept
-            onChange={(start) => change({ start, ...(start && minutes > 0 ? { end: timeOf(Math.min(minutesOf(start) + minutes, CLOSING)) } : {}) })}
+            onChange={(start) => change({ start, ...(start && minutes > 0 ? { end: timeOf(Math.min(minutesOf(start) + minutes, DAY_END)) } : {}) })}
           />
           {phone
             ? <Field label="Durée" value={String(minutes)} onChange={(value) => change({ end: timeOf(minutesOf(form.start) + Number(value)) })} options={durations.sort((a, b) => a - b).map((m) => [String(m), durationText(m)] as const)} />
-            : <Field label="Fin" type="time" value={form.end} onChange={(end) => change({ end })} required inputProps={{ step: STEP * 60, min: '08:15', max: '19:00' }} inputSx={narrowInput} />}
+            : <Field label="Fin" type="time" value={form.end} onChange={(end) => change({ end })} required inputProps={{ step: STEP * 60, min: timeOf(OPENING + STEP), max: timeOf(DAY_END) }} inputSx={narrowInput} />}
         </Box>
         <Box sx={{ ...COLUMNS, gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)' }}>
           <Field label="Activité" value={form.comment} onChange={(comment) => change({ comment })} />

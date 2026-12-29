@@ -12,6 +12,13 @@ const { hasStatsAccess } = require('../utils/statsAccess');
 const router = express.Router();
 
 const TEMP_CODE_TTL_MS = 24 * 60 * 60 * 1000;
+const NAME_MAX = 40;
+
+// Displayed name without its outer spaces ('' for none), or null if it is not valid
+function displayedName(value = '') {
+  const name = typeof value === 'string' ? value.trim() : null;
+  return name !== null && name.length <= NAME_MAX ? name : null;
+}
 
 router.use(isAdmin);
 
@@ -31,7 +38,7 @@ router.get('/', async (req, res) => {
   ]);
   const passkeyCount = new Map(passkeys.map((p) => [String(p._id), p.count]));
   res.json(users.map((u) => ({
-    _id: u._id, username: u.username, role: u.role, resetFlag: Boolean(u.resetFlag),
+    _id: u._id, username: u.username, name: u.name || '', role: u.role, resetFlag: Boolean(u.resetFlag),
     statsAccess: hasStatsAccess(u, settings), twoFactor: Boolean(u.totp?.enabledAt), passkeys: passkeyCount.get(String(u._id)) || 0,
   })));
 });
@@ -42,6 +49,8 @@ router.post('/', async (req, res) => {
   const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
   if (!username || !password || !role) return res.status(400).json({ error: 'Champs manquants' });
   if (!['admin', 'user'].includes(role)) return res.status(400).json({ error: 'Rôle inconnu' });
+  const name = displayedName(req.body.name);
+  if (name === null) return res.status(400).json({ error: 'Nom affiché invalide' });
 
   // Vérification des doublons (la connexion ne distingue pas les majuscules)
   if (await User.exists({ username: { $regex: `^${escapeRegex(username)}$`, $options: 'i' } })) {
@@ -50,7 +59,7 @@ router.post('/', async (req, res) => {
   const invalid = passwordError(password);
   if (invalid) return res.status(400).json({ error: invalid });
 
-  const user = await User.create({ username, passwordHash: await hashPassword(password), role, statsAccess: false });
+  const user = await User.create({ username, name: name || undefined, passwordHash: await hashPassword(password), role, statsAccess: false });
   await audit(req, 'user.create', { targetId: user._id, target: username });
   res.status(201).json({ id: user._id, username: user.username, role: user.role });
 });
@@ -73,6 +82,16 @@ router.post('/:id/flag-reset', async (req, res) => {
   await revokeAccess(user._id);
   await audit(req, 'user.reset-password', { targetId: user._id, target: user.username });
   res.json({ tempPassword }); // Affiché à l'admin uniquement
+});
+
+// Name shown in the application; empty: back to the username
+router.post('/:id/name', async (req, res) => {
+  const name = req.body?.name === undefined ? null : displayedName(req.body.name);
+  if (name === null) return res.status(400).json({ error: 'Nom affiché invalide' });
+  const user = req.target;
+  await User.updateOne({ _id: user._id }, name ? { $set: { name } } : { $unset: { name: 1 } });
+  await audit(req, 'user.name', { targetId: user._id, target: user.username });
+  res.json({ success: true });
 });
 
 // Statistics shown or hidden for this account

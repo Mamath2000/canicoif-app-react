@@ -138,7 +138,21 @@ test('utilisateurs : doublon sans tenir compte des majuscules, rôle inconnu, ch
   assert.equal((await create({ username: 'ADMIN' })).status, 409);
   assert.equal((await create({ username: 'autre', role: 'root' })).status, 400);
   const { data } = await api.call('GET', '/api/users', { as: tAdmin });
-  assert.deepEqual([...new Set(data.flatMap(Object.keys))].sort(), ['_id', 'passkeys', 'resetFlag', 'role', 'statsAccess', 'twoFactor', 'username']);
+  assert.deepEqual([...new Set(data.flatMap(Object.keys))].sort(), ['_id', 'name', 'passkeys', 'resetFlag', 'role', 'statsAccess', 'twoFactor', 'username']);
+});
+
+test('nom affiché : facultatif, modifiable, sans effet sur la connexion', async () => {
+  const user = await createUser();
+  const { session, data } = await api.login(user.username);
+  assert.equal(data.user.name, '');
+  const rename = (name, as = tAdmin) => api.call('POST', `/api/users/${user._id}/name`, { as, body: { name } });
+  assert.equal((await rename('  Marie Dupont ')).status, 200);
+  assert.equal((await api.call('GET', '/api/auth/me', { as: session })).data.user.name, 'Marie Dupont');
+  assert.equal((await api.login(user.username)).status, 200);
+  for (const bad of [undefined, 12, { $ne: 1 }, 'x'.repeat(41)]) assert.equal((await rename(bad)).status, 400);
+  assert.equal((await rename('Autre', session)).status, 403);
+  assert.equal((await rename('')).status, 200);
+  assert.equal((await User.findById(user._id)).name, undefined);
 });
 
 test('requête mal formée : 400 en JSON, sans détail interne', async () => {

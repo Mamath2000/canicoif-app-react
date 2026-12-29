@@ -1,13 +1,12 @@
 import { Link, NavLink } from 'react-router';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
-import { capitalize } from '../lib/time';
 import Icon from '../ui/Icon';
 import Logo from './Logo';
 import MiniCalendar from './MiniCalendar';
 import RecentAnimals from './RecentAnimals';
 import { navigation } from './navigation';
-import { useSession } from './session';
+import { displayName, useSession } from './session';
 import { colors } from './theme';
 
 const linkStyle = {
@@ -29,8 +28,8 @@ export default function Sidebar() {
       <MiniCalendar />
       <RecentAnimals />
       <Box sx={{ mt: 'auto', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: colors.darkText, fontSize: 13 }}>
-        <Box component={Link} to="/compte" aria-label={`${capitalize(user.username)} · ${import.meta.env.VITE_VERSION} (mon compte)`} title={import.meta.env.VITE_GIT_REF || undefined} sx={{ color: 'inherit', textDecoration: 'none', minHeight: 44, display: 'flex', alignItems: 'center', minWidth: 0, '&:hover': { color: '#fff' } }}>
-          {capitalize(user.username)} · {import.meta.env.VITE_VERSION}
+        <Box component={Link} to="/compte" aria-label={`${displayName(user)} · ${import.meta.env.VITE_VERSION} (mon compte)`} title={import.meta.env.VITE_GIT_REF || undefined} sx={{ color: 'inherit', textDecoration: 'none', minHeight: 44, display: 'flex', alignItems: 'center', minWidth: 0, '&:hover': { color: '#fff' } }}>
+          {displayName(user)} · {import.meta.env.VITE_VERSION}
         </Box>
         <Box sx={{ display: 'flex' }}>
           {user.role === 'admin' && (

@@ -55,7 +55,7 @@ test('RDV libre : contrôles, coupure réseau, saisie gardée, pas de doublon', 
   await form(page).getByLabel('Titre').fill('Fournisseur');
   await form(page).getByLabel('Début').fill('07:00');
   await save(page);
-  await expect(form(page).getByRole('alert')).toContainText('de 8:00 à 19:00');
+  await expect(form(page).getByRole('alert')).toContainText('commence à 8:00');
   await form(page).getByLabel('Début').fill('09:00');
 
   // The server saves, but its answer is lost

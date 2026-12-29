@@ -12,9 +12,10 @@ import Card from '../../ui/Card';
 import Confirm, { type Confirmation } from '../../ui/Confirm';
 import Field from '../../ui/Field';
 import Tag from '../../ui/Tag';
+import UserNameDialog from './UserNameDialog';
 
-type UserRow = { _id: string; username: string; role: string; resetFlag: boolean; statsAccess: boolean; twoFactor: boolean; passkeys: number };
-const EMPTY = { username: '', password: '', role: 'user' };
+type UserRow = { _id: string; username: string; name: string; role: string; resetFlag: boolean; statsAccess: boolean; twoFactor: boolean; passkeys: number };
+const EMPTY = { username: '', name: '', password: '', role: 'user' };
 
 export default function UsersSection() {
   const { data: users, error: loadError } = useFetch<UserRow[]>('/api/users', { failure: "La liste des utilisateurs n'a pas été chargée." });
@@ -22,6 +23,7 @@ export default function UsersSection() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation>();
+  const [renamed, setRenamed] = useState<UserRow>();
   // Temporary code just created: shown once
   const [tempCode, setTempCode] = useState<{ username: string; code: string }>();
   const change = (name: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [name]: value }));
@@ -90,7 +92,8 @@ export default function UsersSection() {
           {users?.map((user) => (
             <Box component="li" key={user._id} aria-label={user.username} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, py: '10px', borderTop: `1px solid ${colors.line}` }}>
               <Box sx={{ flex: '1 1 220px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
-                <Typography sx={{ fontWeight: 700 }}>{user.username}</Typography>
+                <Typography sx={{ fontWeight: 700 }}>{user.name || user.username}</Typography>
+                {user.name && <Typography color="textSecondary">{user.username}</Typography>}
                 <Tag>{user.role === 'admin' ? 'Admin' : 'Utilisateur'}</Tag>
                 {user.twoFactor ? <Tag tone="success" icon="check">2FA</Tag> : <Tag tone="warning">Sans 2FA</Tag>}
                 {user.passkeys > 0 && <Tag>{user.passkeys} {user.passkeys > 1 ? 'clés' : 'clé'}</Tag>}
@@ -100,6 +103,7 @@ export default function UsersSection() {
                 sx={{ m: 0, minHeight: 44 }} label="Statistiques"
                 control={<Checkbox checked={user.statsAccess} onChange={(e) => allowStats(user, e.target.checked)} slotProps={{ input: { 'aria-label': `Statistiques pour ${user.username}` } }} />}
               />
+              <Button onClick={() => setRenamed(user)}>Modifier le nom</Button>
               {(user.twoFactor || user.passkeys > 0) && <Button onClick={() => setConfirmation(resetTwoFactor(user))}>Réinit. 2FA</Button>}
               {user.username !== 'admin' && <Button onClick={() => setConfirmation(resetPassword(user))}>Réinit. mot de passe</Button>}
               {user.username !== 'admin' && <Button color="error" onClick={() => setConfirmation(remove(user))}>Supprimer</Button>}
@@ -110,11 +114,13 @@ export default function UsersSection() {
       <Card title="Nouvel utilisateur">
         <Box component="form" onSubmit={create} sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: '12px', alignItems: 'start' }}>
           <Field label="Nom d'utilisateur" value={form.username} onChange={change('username')} required inputProps={{ autoComplete: 'off', autoCapitalize: 'none' }} />
+          <Field label="Nom affiché" value={form.name} onChange={change('name')} help="Facultatif" inputProps={{ maxLength: 40, autoComplete: 'off' }} />
           <Field label="Mot de passe" type="password" value={form.password} onChange={change('password')} required help="12 caractères au moins" inputProps={{ minLength: 12, autoComplete: 'new-password' }} />
           <Field label="Rôle" value={form.role} onChange={change('role')} options={[['user', 'Utilisateur'], ['admin', 'Admin']]} />
           <Button type="submit" variant="contained" color="primary" disabled={busy} sx={{ mt: '24px' }}>Créer</Button>
         </Box>
       </Card>
+      {renamed && <UserNameDialog user={renamed} onClose={() => setRenamed(undefined)} />}
       {confirmation && <Confirm {...confirmation} onClose={() => setConfirmation(undefined)} />}
     </Box>
   );

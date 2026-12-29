@@ -20,7 +20,7 @@ async function drag(page, from, to) {
 async function column(page, offset) {
   const box = await page.locator('.rbc-day-slot').nth(offset).boundingBox();
   // Point of an hour (13.5 = 13:30) in the column
-  return (hour) => ({ x: box.x + box.width / 2, y: box.y + ((hour - 8) / 11) * box.height + 2 });
+  return (hour) => ({ x: box.x + box.width / 2, y: box.y + ((hour - 8) / 10) * box.height + 2 });
 }
 
 test('déplacement par glisser-déposer, puis échec : le RDV revient à sa place', async ({ page }) => {
@@ -131,4 +131,23 @@ test('clavier : un RDV s\'ouvre avec Entrée, jour férié indiqué', async ({ p
   await event(page, 'Pause').focus();
   await page.keyboard.press('Enter');
   await expect(form(page).getByLabel('Titre')).toHaveValue('Pause');
+});
+
+test('RDV finissant après 18:00 : accepté, la semaine s\'étend pour le montrer', async ({ page }) => {
+  await page.goto(`/agenda?date=${weekDay(0)}`);
+  const hours = page.locator('.rbc-time-gutter .rbc-timeslot-group');
+  await expect(hours).toHaveCount(10);
+  await page.getByRole('button', { name: 'Nouveau RDV' }).click();
+  await form(page).getByLabel('Date').fill(weekDay(4));
+  await form(page).getByLabel('Titre').fill('Tardif');
+  await form(page).getByLabel('Début').fill('17:30');
+  await form(page).getByLabel('Fin').fill('18:30');
+  const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/appointments'));
+  await form(page).getByRole('button', { name: 'Enregistrer' }).click();
+  const { _id } = (await saved).request().postDataJSON();
+  await expect(event(page, 'Tardif')).toBeVisible();
+  await expect(hours).toHaveCount(11);
+  const content = await page.locator('.rbc-time-content').evaluate((e) => e.scrollHeight - e.clientHeight);
+  expect(content).toBeLessThanOrEqual(1);
+  await page.request.delete(`/api/appointments/${_id}`, { headers: { 'X-Requested-With': 'canicoif' } });
 });

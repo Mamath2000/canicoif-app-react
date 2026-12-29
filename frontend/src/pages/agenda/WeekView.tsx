@@ -8,8 +8,8 @@ import type { Appointment } from '../../api/types';
 import { appointmentLabel, behaviourTone, isNotable } from '../../lib/animals';
 import { holidayName } from '../../lib/holidays';
 import { hasReminder } from '../../lib/reminders';
-import { defaultEnd, type Slot } from '../../lib/schedule';
-import { capitalize, dayName, dayNumber, fromCalendarDate, minutesOf, parisDay, parisTime, shortTime, toCalendarDate, toInstant } from '../../lib/time';
+import { DAY_END, defaultEnd, OPENING, shownUntil, type Slot } from '../../lib/schedule';
+import { capitalize, dayName, dayNumber, fromCalendarDate, minutesOf, parisDay, parisTime, shortTime, timeOf, toCalendarDate, toInstant } from '../../lib/time';
 import Icon from '../../ui/Icon';
 import Tag from '../../ui/Tag';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
@@ -32,15 +32,14 @@ const localizer = dateFnsLocalizer({ format, parse, startOfWeek: (date: Date) =>
 const withDragAndDrop = (dragAndDrop as unknown as { default?: typeof dragAndDrop }).default ?? dragAndDrop;
 const DnDCalendar = withDragAndDrop<CalendarEvent>(Calendar<CalendarEvent>);
 const FORMATS = { timeGutterFormat: 'H:mm', selectRangeFormat: ({ start, end }: { start: Date; end: Date }) => `${format(start, 'H:mm')} – ${format(end, 'H:mm')}` };
-// Only the hours matter: opening and closing of the agenda
-const MIN = new Date(2000, 0, 1, 8);
-const MAX = new Date(2000, 0, 1, 19);
+// Only the hours matter
+const MIN = new Date(2000, 0, 1, 0, OPENING);
 const now = () => toCalendarDate(new Date());
 
 function toSlot(start: Date | string, end: Date | string): Slot {
   const from = fromCalendarDate(new Date(start));
   const to = fromCalendarDate(new Date(end));
-  return { day: from.day, start: from.time, end: to.day === from.day ? to.time : '19:00' };
+  return { day: from.day, start: from.time, end: to.day === from.day ? to.time : timeOf(DAY_END) };
 }
 
 function EventCard({ event: { appointment, start, end } }: EventProps<CalendarEvent>) {
@@ -69,6 +68,10 @@ export default function WeekView({ monday, appointments, selectedId, draft, onSe
     if (draft) list.push({ id: 'draft', start: toCalendarDate(toInstant(draft.day, draft.start)), end: toCalendarDate(toInstant(draft.day, draft.end)) });
     return list;
   }, [appointments, draft]);
+
+  // Until 18:00, or later in a week with a later appointment
+  const until = shownUntil([...appointments.map((a) => parisTime(a.end)), ...(draft ? [draft.end] : [])]);
+  const max = useMemo(() => new Date(2000, 0, 1, 0, Math.min(until, 24 * 60 - 1)), [until]);
 
   const components = useMemo(() => ({
     event: EventCard,
@@ -99,7 +102,7 @@ export default function WeekView({ monday, appointments, selectedId, draft, onSe
         localizer={localizer} culture="fr" formats={FORMATS} components={components}
         view="work_week" views={['work_week']} onView={() => {}} toolbar={false}
         date={toCalendarDate(toInstant(monday, '12:00'))} onNavigate={() => {}} getNow={now}
-        min={MIN} max={MAX} step={15} timeslots={4} dayLayoutAlgorithm="no-overlap"
+        min={MIN} max={max} step={15} timeslots={4} dayLayoutAlgorithm="no-overlap"
         events={events}
         eventPropGetter={({ id, appointment }) => ({
           className: [

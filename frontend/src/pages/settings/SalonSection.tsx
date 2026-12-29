@@ -24,7 +24,11 @@ export default function SalonSection() {
             <Field label="Téléphone" type="tel" value={phone} onChange={setPhone} inputProps={{ maxLength: 20 }} />
           </Box>
         </SettingRow>
-        <SettingRow title="Horaires de l'agenda" text="Fixes dans cette version.">Lundi au vendredi, 8:00 à 19:00</SettingRow>
+        <SettingRow title="Horaires du salon">
+          <div>Lundi, mardi, jeudi : 9:00 à 17:00</div>
+          <div>Mercredi : 9:00 à 12:00</div>
+          <div>Vendredi : 9:00 à 16:00</div>
+        </SettingRow>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}><Button type="submit" variant="contained" color="primary" disabled={saving || unchanged || !changes.salonName}>Enregistrer</Button></Box>
       </Box>

@@ -29,7 +29,7 @@ test('résumé de la journée : liste, total et copie', async ({ page, context }
   await days.nth(4).click();
   await dialog.getByRole('button', { name: 'Copier pour tableur' }).click();
   await expect(dialog.getByRole('button', { name: 'Copié' })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('\tVente shampoing\t\t12,5');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\t\tVente shampoing$/m);
 
   // Plain HTTP on a network address: no navigator.clipboard
   await page.evaluate(() => {
@@ -41,6 +41,6 @@ test('résumé de la journée : liste, total et copie', async ({ page, context }
   await page.getByRole('button', { name: project.name === 'phone' ? 'Résumé de la journée' : 'Résumé', exact: true }).click();
   await dialog.getByRole('button', { name: 'Copier pour tableur' }).click();
   await expect(dialog.getByRole('button', { name: 'Copié' })).toBeVisible();
-  expect(await page.evaluate(() => window.readClipboard())).toContain('\tVente shampoing\t\t12,5');
+  expect(await page.evaluate(() => window.readClipboard())).toMatch(/\t\tVente shampoing$/m);
   await page.request.delete(`/api/appointments/${(await created.json())._id}`, { headers: { 'X-Requested-With': 'canicoif' } });
 });

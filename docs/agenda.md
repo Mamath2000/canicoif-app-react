@@ -8,7 +8,9 @@ sidebar_position: 2
 
 ## L'agenda
 
-- Sur PC : **semaine ouvrée** (lundi à vendredi), de **8 h à 19 h**, par créneaux de 15 minutes, sur tout l'écran.
+- Sur PC : **semaine ouvrée** (lundi à vendredi), de **8 h à 18 h**, par créneaux de 15 minutes, sur tout l'écran.
+  Un rendez-vous peut finir plus tard : la semaine s'affiche alors jusqu'à l'heure suivante. Il ne peut pas commencer
+  avant 8 h.
 - Sur téléphone : **un jour à la fois**, avec les cinq jours de la semaine en haut. Un appui sur le mois permet d'aller à
   une date.
 - Changer de semaine : flèches, **Aujourd'hui**, ou un jour du mini-calendrier.
@@ -31,8 +33,9 @@ l'heure, le client, l'animal, la prestation (champ **Activité**) et le tarif, p
 jour, **Semaine** affiche tous les rendez-vous de la semaine avec leur total. Les flèches passent d'un jour ouvré à
 l'autre, ou d'une semaine à l'autre. Un rendez-vous libre n'y figure que s'il a un tarif.
 
-**Copier pour tableur** met la liste affichée (jour ou semaine) dans le presse-papiers (date, client, animal, prestation, tarif), à coller dans Excel,
-LibreOffice ou Google Sheets : chaque information arrive dans sa colonne. La première ligne contient les titres.
+**Copier pour tableur** met la liste affichée (jour ou semaine) dans le presse-papiers, à coller dans Excel, LibreOffice ou
+Google Sheets. Trois colonnes seulement, sans ligne de titres : **date**, **client**, **animal**. Pour un rendez-vous libre
+avec un tarif, le client est vide et le titre du rendez-vous est dans la colonne de l'animal.
 
 ## Créer un rendez-vous
 

@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
+  // Name shown in the application ; missing: the username is shown
+  name: { type: String },
   passwordHash: { type: String, required: true },
   role: { type: String, enum: ['admin', 'user'], default: 'user' },
   // Statistics visible or not ; missing: see utils/statsAccess.js

@@ -28,11 +28,6 @@ function cell(text: string): string {
   return /^[=+\-@"]/.test(flat) ? `'${flat}` : flat;
 }
 
-// Tabs: pasted text goes straight into the columns of a spreadsheet, which semicolons would not
-export function summaryTsv(rows: SummaryRow[]): string {
-  const lines = [
-    ['Date', 'Client', 'Animal', 'Prestation', 'Tarif (€)'],
-    ...rows.map((r) => [shortDate(r.day), cell(r.client), cell(r.animal), cell(r.done), r.price === null ? '' : String(r.price).replace('.', ',')]),
-  ];
-  return lines.map((line) => line.join('\t')).join('\n');
-}
+// Date, client and animal only, without a row of titles.
+// Tabs: pasted text goes straight into the columns of a spreadsheet, which semicolons would not.
+export const summaryTsv = (rows: SummaryRow[]) => rows.map((r) => [shortDate(r.day), cell(r.client), cell(r.animal)].join('\t')).join('\n');
