@@ -7,9 +7,10 @@ PROD_CT ?= 174
 PROD_AUTH = \$${MONGO_INITDB_ROOT_USERNAME:+-u \$$MONGO_INITDB_ROOT_USERNAME -p \$$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin}
 
 HOMELAB ?= $(HOME)/homelab
-PREPROD_REFRESH = $(HOMELAB)/sites/canicoif/canicoif-app/scripts/preprod-refresh.sh
+PILOT_DIR = $(HOMELAB)/sites/canicoif/canicoif-app
+PREPROD_REFRESH = $(PILOT_DIR)/scripts/preprod-refresh.sh
 
-.PHONY: db-pull preprod-refresh version-minor version-major help install dev prod admin-pwd docker-build docker-up check setup-env start-mongo stop-mongo clean quick-start
+.PHONY: deploy db-pull preprod-refresh version-minor version-major help install dev prod admin-pwd docker-build docker-up check setup-env start-mongo stop-mongo clean quick-start
 
 help:
 	@echo "🐕 Canicoif - Application de gestion de RDV pour Salon de Toilétage"
@@ -34,6 +35,7 @@ help:
 	@echo "  make docker-up      - Lancer avec Docker Compose"
 	@echo "  make version-minor  - Prochaine image en version mineure (3.2.4 → 3.3.0)"
 	@echo "  make version-major  - Prochaine image en version majeure (3.2.4 → 4.0.0)"
+	@echo "  make deploy         - Déployer une image publiée en production (VERSION=x.y.z, demandée si absente)"
 	@echo ""
 	@echo "🧹 MAINTENANCE:"
 	@echo "  make clean          - Nettoyer fichiers temporaires"
@@ -79,6 +81,12 @@ version-minor version-major:
 	@cd frontend && old=$$(node -p "require('./package.json').version") && \
 	npm version $(@:version-%=%) --no-git-tag-version >/dev/null && \
 	echo "🏷️  Version $$old → $$(node -p "require('./package.json').version") (publiée au prochain make docker-build)"
+
+# Cible du hub homelab : confirmation, dump de sécurité, changement du tag sur le CT de production, attente du healthcheck.
+# Déploie une image déjà publiée (make docker-build) ; ne construit rien.
+deploy:
+	@[ -f "$(PILOT_DIR)/Makefile" ] || { echo "❌ $(PILOT_DIR) introuvable (HOMELAB=<dossier du hub>)"; exit 1; }
+	@$(MAKE) --no-print-directory -C "$(PILOT_DIR)" deploy VERSION="$(VERSION)"
 
 docker-up:
 	@echo "🐳 Lancement avec Docker Compose..."
